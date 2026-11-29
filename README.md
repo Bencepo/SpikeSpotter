@@ -15,7 +15,7 @@
 
 ## How to use
 
-- `/spike` or the addon menu at the minimap opens the window.
+- `/spike` or the minimap button opens the window.
 - Click Reset, play a few minutes the way the stutter happens, read the ranking. Disable the top addon and test again.
 
 ## Good to know
