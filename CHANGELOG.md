@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - Code cleanup, no change in behaviour: unknown events are classified once per name, the minimap setting lives only in LibDBIcon's own `minimap.hide`.
 
