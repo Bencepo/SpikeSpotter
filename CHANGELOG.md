@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Code cleanup, no change in behaviour: unknown events are classified once per name, the minimap setting lives only in LibDBIcon's own `minimap.hide`.
+
 ## 1.1.0
 
 - Minimap button (LibDBIcon), so minimap button collectors pick it up. It can be turned off in the settings.

@@ -7,8 +7,8 @@
 -- and a copyable log are shown in a window of its own; the log is also kept in SpikeSpotterDB.
 
 local ADDON, ns = ...
-local pairs, ipairs, tostring, pcall, wipe = pairs, ipairs, tostring, pcall, wipe
-local max = math.max
+local pairs, ipairs, tostring, pcall, wipe, type = pairs, ipairs, tostring, pcall, wipe, type
+local max, min, floor = math.max, math.min, math.floor
 local tconcat, tsort = table.concat, table.sort
 local format, date = format, date
 
@@ -27,7 +27,7 @@ local WARMUP = 120        -- frames after login before spikes count (loading)
 local LOADING_MS = 250    -- longer frames are loading screens, not spikes
 local ROWS = 10
 
-local DEFAULTS = { ms = 40, enabled = true, chat = false, showMinimap = true, spikes = 0, engine = 0 }
+local DEFAULTS = { ms = 40, enabled = true, chat = false, spikes = 0, engine = 0 }
 
 local db
 local addons = {}               -- loaded addon names, without SpikeSpotter
@@ -36,7 +36,6 @@ local prev, cur = {}, {}        -- LastTime per addon index: previous and curren
 local events, evPos = {}, 0
 local avg = 16
 local warm = 0
-local lastWasSpike = false
 local lastChat = 0
 local monitor, eventFrame, settingsWin, copyFrame, LDBIcon
 local refreshQueued = false
@@ -46,14 +45,11 @@ local GetAddOnMetric
 local LAST_TIME
 local issecret = issecretvalue
 
--- Events that fire constantly in combat and carry no useful spike context.
+-- Events that fire constantly in combat and carry no useful spike context. Every UNIT_POWER*
+-- event is skipped too; OnEvent caches the decision per event name (true = skip, false = keep).
 local IGNORED = {
 	COMBAT_LOG_EVENT_UNFILTERED = true,
 	UNIT_AURA = true,
-	UNIT_POWER_UPDATE = true,
-	UNIT_POWER_FREQUENT = true,
-	UNIT_POWER_BAR_TIMER_UPDATE = true,
-	UNIT_POWER_POINT_CHARGE = true,
 }
 
 ---------------------------------------------------------------------------
@@ -62,7 +58,6 @@ local IGNORED = {
 
 local function AddAddon(name)
 	if not name or name == ADDON or addonSet[name] then return end
-	if not (GetAddOnMetric and LAST_TIME) then return end
 	-- Validate once so OnUpdate can read the metric directly without pcall overhead.
 	if not pcall(GetAddOnMetric, name, LAST_TIME) then return end
 	addonSet[name] = true
@@ -78,7 +73,7 @@ local function CollectAddons()
 	wipe(cur)
 	for i = 1, C_AddOns.GetNumAddOns() do
 		local name = C_AddOns.GetAddOnInfo(i)
-		if name and name ~= ADDON and C_AddOns.IsAddOnLoaded(i) then AddAddon(name) end
+		if name and C_AddOns.IsAddOnLoaded(i) then AddAddon(name) end
 	end
 end
 
@@ -91,17 +86,17 @@ local function RecentEvents()
 			out[#out + 1] = e
 		end
 	end
-	return table.concat(out, ", ")
+	return tconcat(out, ", ")
 end
 
-local function Round(v) return math.floor(v * 10 + 0.5) / 10 end
+local function Round(v) return floor(v * 10 + 0.5) / 10 end
 
 local function SortByT(a, b) return a.t > b.t end
 local function SortByMs(a, b) return a.s.ms > b.s.ms end
 
 local function FlushRefresh()
 	refreshQueued = false
-	if settingsWin and settingsWin:IsShown() then settingsWin:Refresh() end
+	if settingsWin then settingsWin:Refresh() end
 end
 
 local function ScheduleRefresh()
@@ -111,21 +106,17 @@ local function ScheduleRefresh()
 end
 
 local function Record(frameMs)
-	-- The profiler's "last frame" may still be the frame before: the larger of both counts,
-	-- except right after a recorded spike or loading screen, whose numbers must not carry over.
+	-- The profiler's "last frame" may still be the frame before: the larger of both counts.
+	-- (After a spike or loading screen OnUpdate zeroes that frame, so its numbers do not carry over.)
 	local list, sum = {}, 0
 	for i = 1, #addons do
-		local t = cur[i] or 0
-		if not lastWasSpike then
-			local p = prev[i] or 0
-			if p > t then t = p end
-		end
+		local t = max(cur[i], prev[i])
 		if t >= 1 then
 			list[#list + 1] = { name = addons[i], t = t }
 			sum = sum + t
 		end
 	end
-	table.sort(list, SortByT)
+	tsort(list, SortByT)
 
 	db.spikes = db.spikes + 1
 	if sum < frameMs * 0.3 then db.engine = db.engine + 1 end
@@ -136,18 +127,18 @@ local function Record(frameMs)
 			s = { n = 0, ms = 0, max = 0 }
 			db.byAddon[e.name] = s
 		end
-		s.n, s.ms, s.max = s.n + 1, s.ms + e.t, math.max(s.max, e.t)
+		s.n, s.ms, s.max = s.n + 1, s.ms + e.t, max(s.max, e.t)
 	end
 
 	local top = {}
-	for i = 1, math.min(8, #list) do top[#top + 1] = ("%s=%.1f"):format(list[i].name, list[i].t) end
+	for i = 1, min(8, #list) do top[#top + 1] = ("%s=%.1f"):format(list[i].name, list[i].t) end
 	local log = db.log
 	log[#log + 1] = {
 		t = date("%Y-%m-%d %H:%M:%S"),
 		frame = Round(frameMs),
 		avg = Round(avg),
 		addons = Round(sum),
-		top = table.concat(top, " "),
+		top = tconcat(top, " "),
 		events = RecentEvents(),
 		combat = InCombatLockdown() and 1 or 0,
 		zone = GetRealZoneText and GetRealZoneText() or "",
@@ -159,11 +150,12 @@ local function Record(frameMs)
 		db.log = trimmed
 	end
 
-	if db.chat and GetTime() - lastChat > 0.5 then
-		lastChat = GetTime()
+	local now = GetTime()
+	if db.chat and now - lastChat > 0.5 then
+		lastChat = now
 		local parts = {}
-		for i = 1, math.min(3, #list) do parts[#parts + 1] = ("%s %.0f ms"):format(list[i].name, list[i].t) end
-		print(PREFIX .. ("%.0f ms frame: %s"):format(frameMs, #parts > 0 and table.concat(parts, ", ") or "no addon (game)"))
+		for i = 1, min(3, #list) do parts[#parts + 1] = ("%s %.0f ms"):format(list[i].name, list[i].t) end
+		print(PREFIX .. ("%.0f ms frame: %s"):format(frameMs, #parts > 0 and tconcat(parts, ", ") or "no addon (game)"))
 	end
 
 	ScheduleRefresh()
@@ -177,23 +169,24 @@ local function OnUpdate(_, elapsed)
 	end
 	local ms = elapsed * 1000
 	warm = warm + 1
-	if ms >= LOADING_MS then
-		-- Prevent huge loading-screen metric values in cur from carrying into the next frame via prev.
-		lastWasSpike = true
-	else
-		local spike = warm > WARMUP and ms > db.ms and (ms > avg * 2.5 or ms > db.ms * 2)
-		if spike then Record(ms) end
-		lastWasSpike = spike and true or false
+	local threshold = db.ms
+	local loading = ms >= LOADING_MS
+	local spike = not loading and warm > WARMUP and ms > threshold and (ms > avg * 2.5 or ms > threshold * 2)
+	if spike then Record(ms) end
+	-- A spike's or loading screen's numbers must not carry into the next frame via prev.
+	if spike or loading then
+		for i = 1, #addons do cur[i] = 0 end
 	end
-	avg = avg * 0.95 + math.min(ms, 100) * 0.05
+	avg = avg * 0.95 + min(ms, 100) * 0.05
 end
 
 local function OnEvent(_, e, arg1)
-	if IGNORED[e] then return end
-	if e:byte(1) == 85 and e:find("UNIT_POWER", 1, true) == 1 then
-		IGNORED[e] = true
-		return
+	local skip = IGNORED[e]
+	if skip == nil then
+		skip = e:find("UNIT_POWER", 1, true) == 1
+		IGNORED[e] = skip
 	end
+	if skip then return end
 	-- an addon loaded on demand later (e.g. with its window): measure it from now on
 	if e == "ADDON_LOADED" and arg1 then AddAddon(arg1) end
 	evPos = evPos + 1
@@ -206,7 +199,6 @@ local function Apply()
 	if db.enabled then
 		CollectAddons()
 		warm = 0
-		lastWasSpike = false
 		monitor:SetScript("OnUpdate", OnUpdate)
 		eventFrame:RegisterAllEvents()
 	else
@@ -311,12 +303,11 @@ end
 -- Window
 ---------------------------------------------------------------------------
 
-local COLUMNS = { { 0, "Addon" }, { 250, "total ms" }, { 340, "spikes" }, { 410, "worst ms" } }
+local COLUMNS = { { 0, "Addon", 300 }, { 250, "total ms", 80 }, { 340, "spikes", 60 }, { 410, "worst ms", 70 } }
 
 local function ApplyMinimap()
 	if not LDBIcon then return end
-	db.minimap.hide = not db.showMinimap
-	if db.showMinimap then LDBIcon:Show(ADDON) else LDBIcon:Hide(ADDON) end
+	if db.minimap.hide then LDBIcon:Hide(ADDON) else LDBIcon:Show(ADDON) end
 end
 
 local function BuildSettings()
@@ -329,11 +320,11 @@ local function BuildSettings()
 	local X = 16
 	w:Header(X, -48, "Monitoring")
 	w:Check(X, -72, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
-		function() return db.enabled end, function(v) db.enabled = v and true or false Apply() end)
+		function() return db.enabled end, function(v) db.enabled = v Apply() end)
 	w:Check(X, -96, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
-		function() return db.chat end, function(v) db.chat = v and true or false end)
+		function() return db.chat end, function(v) db.chat = v end)
 	w:Check(X, -120, "Minimap button", "Show the SpikeSpotter button at the minimap.",
-		function() return db.showMinimap end, function(v) db.showMinimap = v and true or false ApplyMinimap() end)
+		function() return not db.minimap.hide end, function(v) db.minimap.hide = not v ApplyMinimap() end)
 	w:Slider(260, -72, "Spike threshold", 20, 150, 5, function() return db.ms end,
 		function(v) db.ms = v end, "A frame counts as a spike when it takes at least this long and much longer than usual.", 220,
 		function(v) return v .. " ms" end)
@@ -346,15 +337,12 @@ local function BuildSettings()
 	w:Header(X, -196, "Addons behind the spikes")
 	local status = w:Text(X, -218, "", 488)
 	for _, h in ipairs(COLUMNS) do
-		w:Text(X + h[1], -240, "|cff8d97a5" .. h[2] .. "|r", 120)
+		w:Text(X + h[1], -240, h[2], 120)
 	end
 	for i = 1, ROWS do
-		local y = -240 - i * 17
-		local name = w:Text(X, y, "", 300)
-		local total = w:Text(X + 250, y, "", 80)
-		local count = w:Text(X + 340, y, "", 60)
-		local worst = w:Text(X + 410, y, "", 70)
-		rows[i] = { name, total, count, worst }
+		local y, r = -240 - i * 17, {}
+		for c, h in ipairs(COLUMNS) do r[c] = w:Text(X + h[1], y, "", h[3]) end
+		rows[i] = r
 	end
 	w:OnRefresh(function()
 		local list = Ranking()
@@ -367,7 +355,7 @@ local function BuildSettings()
 			r[3]:SetText(e and tostring(e.s.n) or "")
 			r[4]:SetText(e and format("%.0f", e.s.max) or "")
 		end
-		if not list[1] then rows[1][1]:SetText("|cff8d97a5Nothing yet. Play as usual: kill, loot, fight.|r") end
+		if not list[1] then rows[1][1]:SetText("Nothing yet. Play as usual: kill, loot, fight.") end
 	end)
 end
 
@@ -381,9 +369,7 @@ local function ToggleSettings()
 	EnsureSettings():Toggle()
 end
 
-function SpikeSpotter_OnCompartmentClick()
-	ToggleSettings()
-end
+SpikeSpotter_OnCompartmentClick = ToggleSettings
 
 local function RegisterMinimap()
 	local LDB = LibStub("LibDataBroker-1.1", true)
@@ -394,14 +380,13 @@ local function RegisterMinimap()
 		text = ADDON,
 		icon = "Interface\\AddOns\\SpikeSpotter\\Icons\\minimap",
 		OnClick = function(_, button)
-			if button == "LeftButton" then SpikeSpotter_OnCompartmentClick() end
+			if button == "LeftButton" then ToggleSettings() end
 		end,
 		OnTooltipShow = function(tt)
 			tt:AddLine(ADDON)
 			tt:AddLine("|cffffffffLeft-click:|r settings", 0.8, 0.8, 0.8)
 		end,
 	})
-	db.minimap.hide = not db.showMinimap
 	LDBIcon:Register(ADDON, obj, db.minimap)
 end
 
@@ -438,6 +423,11 @@ boot:SetScript("OnEvent", function(self)
 	db.byAddon = db.byAddon or {}
 	db.log = db.log or {}
 	db.minimap = db.minimap or {}
+	-- 1.1.0 kept the minimap setting as showMinimap; LibDBIcon's own minimap.hide is the only one now.
+	if db.showMinimap ~= nil then
+		db.minimap.hide = not db.showMinimap
+		db.showMinimap = nil
+	end
 	db.quiet = nil
 	RegisterMinimap()
 	pcall(RegisterSettings)
@@ -447,7 +437,6 @@ boot:SetScript("OnEvent", function(self)
 	end
 	GetAddOnMetric = P.GetAddOnMetric
 	LAST_TIME = M.LastTime
-	issecret = issecretvalue
 	monitor = CreateFrame("Frame")
 	eventFrame = CreateFrame("Frame")
 	eventFrame:SetScript("OnEvent", OnEvent)

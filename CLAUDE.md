@@ -4,7 +4,7 @@ SpikeSpotter: finds the addons behind short FPS drops in WoW Forever (Lua 5.1). 
 
 ## How it measures
 
-- `OnUpdate` every frame: reads `C_AddOnProfiler.GetAddOnMetric(name, Enum.AddOnProfilerMetric.LastTime)` (ms) for every loaded addon except itself, keeps the previous and current frame. The addon list is collected again on every `ADDON_LOADED`, so addons loaded on demand are measured too.
+- `OnUpdate` every frame: reads `C_AddOnProfiler.GetAddOnMetric(name, Enum.AddOnProfilerMetric.LastTime)` (ms) for every loaded addon except itself, keeps the previous and current frame. The list is collected when monitoring starts; each `ADDON_LOADED` appends the new addon, so addons loaded on demand are measured too.
 - A frame is a spike when it is over the threshold (`db.ms`, default 40), under 250 ms (longer = loading screen), after a 120-frame warm-up, and over 2.5x the running average or 2x the threshold.
 - It is not certain whether `LastTime` at detection is the spike frame or the one before, so the larger of both counts, except right after a recorded spike.
 - Spikes where addons together took under 30% of the frame count as the game's own (`db.engine`).
@@ -13,7 +13,7 @@ SpikeSpotter: finds the addons behind short FPS drops in WoW Forever (Lua 5.1). 
 
 ## Saved data
 
-`SpikeSpotterDB`: `ms`, `enabled`, `chat`, `spikes`, `engine`, `byAddon[name] = { n, ms, max }`, `log` (last 1000 spikes: `t, frame, avg, addons, top, events, combat, zone`). Ben lets Claude read the log from `WTF/Account/BALACHNIE/SavedVariables/SpikeSpotter.lua` for analysis.
+`SpikeSpotterDB`: `ms`, `enabled`, `chat`, `minimap` (LibDBIcon, `hide`), `spikes`, `engine`, `byAddon[name] = { n, ms, max }`, `log` (last 1000 spikes: `t, frame, avg, addons, top, events, combat, zone`). Ben lets Claude read the log from `WTF/Account/BALACHNIE/SavedVariables/SpikeSpotter.lua` for analysis.
 
 ## Findings so far (Ben's setup, Nov 2026)
 
