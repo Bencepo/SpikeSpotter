@@ -16,7 +16,7 @@ local VERSION = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMeta
 if VERSION:find("@") then VERSION = "dev" end
 local BUG_URL = "https://github.com/Bencepo/SpikeSpotter/issues/new/choose"
 local PREFIX = "|cffff8a3dSpikeSpotter:|r "
-local ACCENT = { 1, 0.54, 0.24, 1 }
+local ACCENT = { 0.898, 0.224, 0.176, 1 } -- the red of the logo
 
 local P = C_AddOnProfiler
 local M = Enum and Enum.AddOnProfilerMetric
@@ -312,36 +312,28 @@ end
 
 local function BuildSettings()
 	local UI = LibStub("BencepoUI-1.0")
+	-- colours of the logo family with SpikeSpotter's red; the player's style (Appearance) on top
+	local THEME = UI:ApplyStyle({ accent = ACCENT }, db.style)
 	settingsWin = UI:CreateWindow({
 		name = "SpikeSpotterFrame", title = "SpikeSpotter", subtitle = VERSION,
-		width = 520, height = 440, accent = ACCENT, db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
+		width = 520, height = 400, theme = THEME, accent = ACCENT, db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
 	})
 	local w = settingsWin
 	local X = 16
-	w:Header(X, -48, "Monitoring")
-	w:Check(X, -72, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
-		function() return db.enabled end, function(v) db.enabled = v Apply() end)
-	w:Check(X, -96, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
-		function() return db.chat end, function(v) db.chat = v end)
-	w:Check(X, -120, "Minimap button", "Show the SpikeSpotter button at the minimap.",
-		function() return not db.minimap.hide end, function(v) db.minimap.hide = not v ApplyMinimap() end)
-	w:Slider(260, -72, "Spike threshold", 20, 150, 5, function() return db.ms end,
-		function(v) db.ms = v end, "A frame counts as a spike when it takes at least this long and much longer than usual.", 220,
-		function(v) return v .. " ms" end)
 
-	local reset = w:Button("Reset", 110, Reset, "Clears the ranking and the log. Do this before a test.")
-	reset:SetPoint("TOPLEFT", X, -154)
-	local copy = w:Button("Copy report", 130, ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post.")
+	-- always visible: the ranking is what SpikeSpotter is for
+	local top = w:Banner(84 + ROWS * 17)
+	local reset = top:Button("Reset", 110, Reset, "Clears the ranking and the log. Do this before a test.")
+	reset:SetPoint("TOPLEFT", 10, -8)
+	local copy = top:Button("Copy report", 130, ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post.")
 	copy:SetPoint("LEFT", reset, "RIGHT", 8, 0)
-
-	w:Header(X, -196, "Addons behind the spikes")
-	local status = w:Text(X, -218, "", 488)
+	local status = top:Text(10, -38, "", 470)
 	for _, h in ipairs(COLUMNS) do
-		w:Text(X + h[1], -240, h[2], 120)
+		top:Text(10 + h[1], -62, h[2], 120)
 	end
 	for i = 1, ROWS do
-		local y, r = -240 - i * 17, {}
-		for c, h in ipairs(COLUMNS) do r[c] = w:Text(X + h[1], y, "", h[3]) end
+		local y, r = -62 - i * 17, {}
+		for c, h in ipairs(COLUMNS) do r[c] = top:Text(10 + h[1], y, "", h[3]) end
 		rows[i] = r
 	end
 	w:OnRefresh(function()
@@ -357,6 +349,26 @@ local function BuildSettings()
 		end
 		if not list[1] then rows[1][1]:SetText("Nothing yet. Play as usual: kill, loot, fight.") end
 	end)
+
+	-- collapsible sections, all closed at first
+	local sec = w:Section("monitoring", "Monitoring", 80)
+	sec:Check(X, -8, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
+		function() return db.enabled end, function(v) db.enabled = v Apply() end)
+	sec:Check(X, -32, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
+		function() return db.chat end, function(v) db.chat = v end)
+	sec:Check(X, -56, "Minimap button", "Show the SpikeSpotter button at the minimap.",
+		function() return not db.minimap.hide end, function(v) db.minimap.hide = not v ApplyMinimap() end)
+	sec:Slider(260, -8, "Spike threshold", 20, 150, 5, function() return db.ms end,
+		function(v) db.ms = v end, "A frame counts as a spike when it takes at least this long and much longer than usual.", 220,
+		function(v) return v .. " ms" end)
+
+	sec = w:Section("style", "Appearance", 56)
+	sec:Dropdown(X, -6, "Style", 200, UI:StyleChoices(), function() return db.style or "logo" end, function(v)
+		if v == (db.style or "logo") then return end
+		db.style = v
+		UI:AskReload()
+	end, "Colours of SpikeSpotter's window. Applies after reloading the interface.")
+	sec:Text(260, -10, "A new style applies after reloading the interface (/reload).", 230)
 end
 
 local function EnsureSettings()
@@ -405,7 +417,7 @@ end
 
 SLASH_SPIKESPOTTER1 = "/spike"
 SLASH_SPIKESPOTTER2 = "/spikespotter"
-SlashCmdList.SPIKESPOTTER = ToggleSettings
+SlashCmdList.SPIKESPOTTER = ToggleSettings -- /spike, /spike menu or /spike settings: the window
 
 ---------------------------------------------------------------------------
 -- Start

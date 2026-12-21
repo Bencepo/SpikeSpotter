@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections.
+- Colours of the Bencepo logo family (warm black, SpikeSpotter red). Appearance > Style: Logo, Slate (the old blue grey) or Graphite; applies after a reload.
+- /spike menu (or /spike settings, or /spike alone) opens the window.
+
 ## 1.1.1
 
 - Code cleanup, no change in behaviour: unknown events are classified once per name, the minimap setting lives only in LibDBIcon's own `minimap.hide`.
