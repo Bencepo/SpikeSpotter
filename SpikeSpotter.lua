@@ -313,27 +313,27 @@ end
 local function BuildSettings()
 	local UI = LibStub("BencepoUI-1.0")
 	-- colours of the logo family with SpikeSpotter's red; the player's style (Appearance) on top
-	local THEME = UI:ApplyStyle({ accent = ACCENT }, db.style)
 	settingsWin = UI:CreateWindow({
 		name = "SpikeSpotterFrame", title = "SpikeSpotter", subtitle = VERSION,
-		width = 520, height = 400, theme = THEME, accent = ACCENT, db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
+		width = 520, height = 400, theme = UI:ApplyStyle({ accent = ACCENT }, db.style),
+		db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
 	})
 	local w = settingsWin
-	local X = 16
+	local X, PAD = 16, 10 -- left edge of the sections, of the banner
 
 	-- always visible: the ranking is what SpikeSpotter is for
 	local top = w:Banner(84 + ROWS * 17)
 	local reset = top:Button("Reset", 110, Reset, "Clears the ranking and the log. Do this before a test.")
-	reset:SetPoint("TOPLEFT", 10, -8)
+	reset:SetPoint("TOPLEFT", PAD, -8)
 	local copy = top:Button("Copy report", 130, ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post.")
 	copy:SetPoint("LEFT", reset, "RIGHT", 8, 0)
-	local status = top:Text(10, -38, "", 470)
+	local status = top:Text(PAD, -38, "", 470)
 	for _, h in ipairs(COLUMNS) do
-		top:Text(10 + h[1], -62, h[2], 120)
+		top:Text(PAD + h[1], -62, h[2], 120)
 	end
 	for i = 1, ROWS do
 		local y, r = -62 - i * 17, {}
-		for c, h in ipairs(COLUMNS) do r[c] = top:Text(10 + h[1], y, "", h[3]) end
+		for c, h in ipairs(COLUMNS) do r[c] = top:Text(PAD + h[1], y, "", h[3]) end
 		rows[i] = r
 	end
 	w:OnRefresh(function()
@@ -362,9 +362,10 @@ local function BuildSettings()
 		function(v) db.ms = v end, "A frame counts as a spike when it takes at least this long and much longer than usual.", 220,
 		function(v) return v .. " ms" end)
 
+	local function CurrentStyle() return db.style or "logo" end
 	sec = w:Section("style", "Appearance", 56)
-	sec:Dropdown(X, -6, "Style", 200, UI:StyleChoices(), function() return db.style or "logo" end, function(v)
-		if v == (db.style or "logo") then return end
+	sec:Dropdown(X, -6, "Style", 200, UI:StyleChoices(), CurrentStyle, function(v)
+		if v == CurrentStyle() then return end
 		db.style = v
 		UI:AskReload()
 	end, "Colours of SpikeSpotter's window. Applies after reloading the interface.")
