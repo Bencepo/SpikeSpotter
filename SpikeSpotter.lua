@@ -303,7 +303,7 @@ end
 -- Window
 ---------------------------------------------------------------------------
 
-local COLUMNS = { { 0, "Addon", 300 }, { 250, "total ms", 80 }, { 340, "spikes", 60 }, { 410, "worst ms", 70 } }
+local COLUMNS = { { 0, "Addon", 276 }, { 284, "total ms", 70 }, { 362, "spikes", 56 }, { 422, "worst ms", 66 } }
 
 local function ApplyMinimap()
 	if not LDBIcon then return end
