@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Readable without a background: with the window background off, the texts get an outline.
 - Appearance > window look: opacity and background colour of the addon's windows (apply at once; the settings window keeps its own colours and stays solid), the background can be switched off entirely, and an accent colour of your own (applies after a reload), with Reset look.
 - Short command /ss opens the addon (next to the long one).
 - Fix: the settings toolkit no longer taints the game's popups and Escape menu (blocked actions such as stopping a cast or opening the spellbook).
