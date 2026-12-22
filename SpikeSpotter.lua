@@ -314,7 +314,7 @@ local function BuildSettings()
 	local UI = LibStub("BencepoUI-1.0")
 	-- colours of the logo family with SpikeSpotter's red; the player's style (Appearance) on top
 	settingsWin = UI:CreateWindow({
-		name = "SpikeSpotterFrame", title = "SpikeSpotter", subtitle = VERSION,
+		name = "SpikeSpotterFrame", title = "SpikeSpotter", addon = "SpikeSpotter", subtitle = VERSION,
 		width = 520, height = 400, theme = UI:ApplyStyle({ accent = ACCENT }, db.style),
 		db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
 	})
@@ -322,18 +322,32 @@ local function BuildSettings()
 	local X, PAD = 16, 10 -- left edge of the sections, of the banner
 
 	-- always visible: the ranking is what SpikeSpotter is for
-	local top = w:Banner(84 + ROWS * 17)
-	local reset = top:Button("Reset", 110, Reset, "Clears the ranking and the log. Do this before a test.")
-	reset:SetPoint("TOPLEFT", PAD, -8)
-	local copy = top:Button("Copy report", 130, ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post.")
-	copy:SetPoint("LEFT", reset, "RIGHT", 8, 0)
-	local status = top:Text(PAD, -38, "", 470)
+	local top = w:Banner(112 + ROWS * 17)
+	top:Tiles(0, 0, 496, 2, {
+		{ "trash", "Reset", Reset, "Clears the ranking and the log. Do this before a test." },
+		{ "copy", "Copy report", ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post." },
+	}, 50)
+	local status = top:Text(2, -60, "", 490)
+	-- the ranking on a card of its own
+	local T = w.T
+	local card = CreateFrame("Frame", nil, top, "BackdropTemplate")
+	card:SetPoint("TOPLEFT", 0, -82)
+	card:SetPoint("TOPRIGHT", 0, -82)
+	card:SetHeight(30 + ROWS * 17)
+	card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+	card:SetBackdropColor(T.panel[1], T.panel[2], T.panel[3], 1)
+	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
 	for _, h in ipairs(COLUMNS) do
-		top:Text(PAD + h[1], -62, h[2], 120)
+		local head = top:Text(PAD + h[1], -90, h[2], 120)
+		head:SetParent(card)
+		head:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
 	end
 	for i = 1, ROWS do
-		local y, r = -62 - i * 17, {}
-		for c, h in ipairs(COLUMNS) do r[c] = top:Text(PAD + h[1], y, "", h[3]) end
+		local y, r = -92 - i * 17, {}
+		for c, h in ipairs(COLUMNS) do
+			r[c] = top:Text(PAD + h[1], y, "", h[3])
+			r[c]:SetParent(card)
+		end
 		rows[i] = r
 	end
 	w:OnRefresh(function()
@@ -351,7 +365,7 @@ local function BuildSettings()
 	end)
 
 	-- collapsible sections, all closed at first
-	local sec = w:Section("monitoring", "Monitoring", 80)
+	local sec = w:Section("monitoring", "Monitoring", 80, "pulse")
 	sec:Check(X, -8, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
 		function() return db.enabled end, function(v) db.enabled = v Apply() end)
 	sec:Check(X, -32, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
@@ -363,7 +377,7 @@ local function BuildSettings()
 		function(v) return v .. " ms" end)
 
 	local function CurrentStyle() return db.style or "logo" end
-	sec = w:Section("style", "Appearance", 56)
+	sec = w:Section("style", "Appearance", 56, "palette")
 	sec:Dropdown(X, -6, "Style", 200, UI:StyleChoices(), CurrentStyle, function(v)
 		if v == CurrentStyle() then return end
 		db.style = v

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New look of the settings window: the logo large at the top with the name in Cinzel, Report a bug, Ko-fi and the website as round buttons, the main actions as tiles with icons, sections with icons and switches instead of tick boxes.
 - The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections.
 - Colours of the Bencepo logo family (warm black, SpikeSpotter red). Appearance > Style: Logo, Slate (the old blue grey) or Graphite; applies after a reload.
 - /spike menu (or /spike settings, or /spike alone) opens the window.
