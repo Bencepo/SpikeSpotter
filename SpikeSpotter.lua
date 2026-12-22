@@ -432,6 +432,7 @@ end
 
 SLASH_SPIKESPOTTER1 = "/spike"
 SLASH_SPIKESPOTTER2 = "/spikespotter"
+SLASH_SPIKESPOTTER3 = "/ss"
 SlashCmdList.SPIKESPOTTER = ToggleSettings -- /spike, /spike menu or /spike settings: the window
 
 ---------------------------------------------------------------------------
