@@ -315,7 +315,7 @@ local function BuildSettings()
 	-- colours of the logo family with SpikeSpotter's red; the player's style (Appearance) on top
 	settingsWin = UI:CreateWindow({
 		name = "SpikeSpotterFrame", title = "SpikeSpotter", addon = "SpikeSpotter", subtitle = VERSION,
-		width = 520, height = 400, theme = UI:ApplyStyle({ accent = ACCENT }, db.style),
+		width = 520, height = 400, theme = UI:ApplyStyle({ accent = ACCENT }, db.style, UI:Look(db)),
 		db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
 	})
 	local w = settingsWin
@@ -335,7 +335,7 @@ local function BuildSettings()
 	card:SetPoint("TOPRIGHT", 0, -82)
 	card:SetHeight(30 + ROWS * 17)
 	card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-	card:SetBackdropColor(T.panel[1], T.panel[2], T.panel[3], 1)
+	LibStub("BencepoUI-1.0"):Paint(card, T.panel, 1)
 	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
 	for _, h in ipairs(COLUMNS) do
 		local head = top:Text(PAD + h[1], -90, h[2], 120)
@@ -384,6 +384,7 @@ local function BuildSettings()
 		UI:AskReload()
 	end, "Colours of SpikeSpotter's window. Applies after reloading the interface.")
 	sec:Text(260, -10, "A new style applies after reloading the interface (/reload).", 230)
+	sec:WindowLook(UI:Look(db))
 end
 
 local function EnsureSettings()

@@ -13,6 +13,7 @@ globals = {
 	"SpikeSpotter_OnCompartmentClick",
 	"SLASH_SPIKESPOTTER1",
 	"SLASH_SPIKESPOTTER2",
+	"SLASH_SPIKESPOTTER3",
 }
 
 exclude_files = { ".release/**", "Libs/**" }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Appearance > window look: background opacity and background colour (apply at once) and an accent colour of your own (applies after a reload), with Reset look.
 - Short command /ss opens the addon (next to the long one).
 - Fix: the settings toolkit no longer taints the game's popups and Escape menu (blocked actions such as stopping a cast or opening the spellbook).
 - Settings: the options of a section are centred from top to bottom; with one column also from left to right.
