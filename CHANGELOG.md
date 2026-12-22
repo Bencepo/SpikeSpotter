@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Section titles are centred; dropdowns stay inside the window (a long choice uses a smaller font) and show a chevron.
 - The ranking columns have more room, so long addon names no longer run into the numbers.
 - No text in the windows is cut off any more: buttons, tiles and dropdowns grow or wrap to fit their text.
 - New look of the settings window: the logo large at the top with the name in Cinzel, Report a bug, Ko-fi and the website as round buttons, the main actions as tiles with icons, sections with icons and switches instead of tick boxes.
