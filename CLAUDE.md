@@ -11,9 +11,15 @@ SpikeSpotter: finds the addons behind short FPS drops in WoW Forever (Lua 5.1). 
 - `RegisterAllEvents` on a separate frame keeps the last 12 event names (combat log, auras and power skipped) as context.
 - Everything stops (no OnUpdate, events unregistered) when "Watch for spikes" is off.
 
+## Addon report (#17)
+
+- Its own window (`BuildReport`, compact BencepoUI window in the main window's theme), opened by the Addon report tile or a click on a ranking row (`ShowAddonReport(name)`).
+- Everything per addon comes from the log (`Analyse`: parses `top`, so only spikes where the addon was among the top 8); the totals line comes from `byAddon` (since Reset). Chart: the newest 10 days with any spike, bars per day.
+- Tips (`Tips`): known findings (`KNOWN`, neutral wording: only what was seen), libraries (`Ace3*`, `Lib*`), event groups (`EVENT_GROUPS`, prefix match, first wins) in at least a third of its spikes, mostly in combat, small but frequent, few spikes, the game's own share. `Summary` is the text for the addon's author, shown in the copy window.
+
 ## Saved data
 
-`SpikeSpotterDB`: `ms`, `enabled`, `chat`, `minimap` (LibDBIcon, `hide`), `spikes`, `engine`, `byAddon[name] = { n, ms, max }`, `log` (last 1000 spikes: `t, frame, avg, addons, top, events, combat, zone`). Ben lets Claude read the log from `WTF/Account/BALACHNIE/SavedVariables/SpikeSpotter.lua` for analysis.
+`SpikeSpotterDB`: `ms`, `enabled`, `chat`, `minimap` (LibDBIcon, `hide`), `spikes`, `engine`, `byAddon[name] = { n, ms, max }`, `log` (last 1000 spikes: `t, frame, avg, addons, top, events, combat, zone`), `reportPoint` (position of the addon report). Ben lets Claude read the log from `WTF/Account/BALACHNIE/SavedVariables/SpikeSpotter.lua` for analysis.
 
 ## Findings so far (Ben's setup, Nov 2026)
 
