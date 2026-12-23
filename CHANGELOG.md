@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Copy report: the report window has the look of the SpikeSpotter window (style, window look, accent line, close X). The text is read-only and stays selected, so Ctrl+C always copies the whole report; a click into it selects it all again.
 - Code: an unused game global removed from the lint settings; no visible change.
 - Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them.
 - The logo in the game (header of the windows) is round now, without the dark square corners, so it fits every background colour.

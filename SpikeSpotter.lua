@@ -258,17 +258,18 @@ end
 
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 
+-- The report in a window of its own, in the look of the main window (opened only from there).
+-- Read-only: typing puts the report back, so Ctrl+C always copies all of it.
 local function ShowCopy()
 	if not copyFrame then
+		local UI, T = LibStub("BencepoUI-1.0"), settingsWin.T
 		local f = CreateFrame("Frame", "SpikeSpotterCopyFrame", UIParent, "BackdropTemplate")
 		f:SetSize(560, 360)
 		f:SetPoint("CENTER")
 		f:SetFrameStrata("FULLSCREEN_DIALOG")
 		f:SetToplevel(true)
 		f:SetClampedToScreen(true)
-		f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-		f:SetBackdropColor(0.059, 0.075, 0.094, 0.97)
-		f:SetBackdropBorderColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+		UI:Skin(f, T, { top = true })
 		f:EnableMouse(true)
 		f:SetMovable(true)
 		f:RegisterForDrag("LeftButton")
@@ -277,23 +278,31 @@ local function ShowCopy()
 		tinsert(UISpecialFrames, "SpikeSpotterCopyFrame")
 		local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		title:SetPoint("TOPLEFT", 12, -10)
+		title:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
 		title:SetText("SpikeSpotter report: Ctrl+C to copy")
 		local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-		close:SetPoint("TOPRIGHT", 2, 2)
+		close:SetPoint("TOPRIGHT", -2, -2)
+		UI:SkinCloseButton(close, T, settingsWin.art)
 		local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
 		scroll:SetPoint("TOPLEFT", 12, -32)
 		scroll:SetPoint("BOTTOMRIGHT", -32, 12)
 		local edit = CreateFrame("EditBox", nil, scroll)
 		edit:SetMultiLine(true)
 		edit:SetAutoFocus(false)
+		edit:SetMaxLetters(0)
 		edit:SetFontObject(ChatFontNormal)
 		edit:SetWidth(510)
 		edit:SetScript("OnEscapePressed", function() f:Hide() end)
+		edit:SetScript("OnTextChanged", function(self, user)
+			if user and f.text then self:SetText(f.text) self:HighlightText() end
+		end)
+		edit:SetScript("OnMouseUp", function(self) self:HighlightText() end)
 		scroll:SetScrollChild(edit)
 		f.edit = edit
 		copyFrame = f
 	end
-	copyFrame.edit:SetText(ReportText())
+	copyFrame.text = ReportText()
+	copyFrame.edit:SetText(copyFrame.text)
 	copyFrame:Show()
 	copyFrame.edit:SetFocus()
 	copyFrame.edit:HighlightText()
@@ -334,7 +343,7 @@ local function BuildSettings()
 	card:SetPoint("TOPLEFT", 0, -82)
 	card:SetPoint("TOPRIGHT", 0, -82)
 	card:SetHeight(30 + ROWS * 17)
-	card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+	card:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
 	LibStub("BencepoUI-1.0"):Paint(card, T.panel, 1)
 	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
 	for _, h in ipairs(COLUMNS) do
