@@ -361,8 +361,13 @@ local function BuildSettings()
 	end
 	w:OnRefresh(function()
 		local list = Ranking()
-		status:SetText(format("%d spikes recorded, %d of them without a notable addon share (the game itself).%s",
-			db.spikes, db.engine, db.enabled and "" or " |cffff8a3dMonitoring is off.|r"))
+		if not monitor then
+			-- the client has no addon profiler (see the start): nothing can be measured
+			status:SetText("|cffff8a3dThis client has no addon profiler (C_AddOnProfiler), SpikeSpotter cannot measure.|r")
+		else
+			status:SetText(format("%d spikes recorded, %d of them without a notable addon share (the game itself).%s",
+				db.spikes, db.engine, db.enabled and "" or " |cffff8a3dMonitoring is off.|r"))
+		end
 		for i, r in ipairs(rows) do
 			local e = list[i]
 			r[1]:SetText(e and (i .. ". " .. e.name) or "")

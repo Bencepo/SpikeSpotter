@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On a client without the addon profiler the window now says so above the ranking, instead of the spike count (before, only a chat line at login said it, and the window waited for spikes that could never come).
 - Copy report: the report window has the look of the SpikeSpotter window (style, window look, accent line, close X). The text is read-only and stays selected, so Ctrl+C always copies the whole report; a click into it selects it all again.
 - Code: an unused game global removed from the lint settings; no visible change.
 - Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them.
