@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Code: an unused game global removed from the lint settings; no visible change.
 - Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them.
 - The logo in the game (header of the windows) is round now, without the dark square corners, so it fits every background colour.
 - Shared settings window (BencepoUI 20): simpler and faster code, no visible change.
