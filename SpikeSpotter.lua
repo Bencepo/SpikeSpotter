@@ -38,8 +38,9 @@ local events, evPos = {}, 0
 local avg = 16
 local warm = 0
 local lastChat = 0
-local monitor, eventFrame, settingsWin, copyFrame, LDBIcon
+local monitor, eventFrame, settingsWin, reportWin, copyFrame, LDBIcon
 local refreshQueued = false
+local ShowAddonReport -- the addon report window (below the main window)
 local rows = {}
 
 local GetAddOnMetric
@@ -98,10 +99,11 @@ local function SortByMs(a, b) return a.s.ms > b.s.ms end
 local function FlushRefresh()
 	refreshQueued = false
 	if settingsWin then settingsWin:Refresh() end
+	if reportWin then reportWin:Refresh() end
 end
 
 local function ScheduleRefresh()
-	if refreshQueued or not (settingsWin and settingsWin:IsShown()) then return end
+	if refreshQueued or not ((settingsWin and settingsWin:IsShown()) or (reportWin and reportWin:IsShown())) then return end
 	refreshQueued = true
 	C_Timer.After(0.5, FlushRefresh)
 end
@@ -263,8 +265,10 @@ end
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 
 -- The report in a window of its own, in the look of the main window (opened only from there).
--- Read-only: typing puts the report back, so Ctrl+C always copies all of it.
-local function ShowCopy()
+-- Read-only: typing puts the report back, so Ctrl+C always copies all of it. text and title: another
+-- text to copy (an addon's summary); none: the full report.
+local COPY_TITLE = "SpikeSpotter report: Ctrl+C to copy"
+local function ShowCopy(text, title)
 	if not copyFrame then
 		local T = settingsWin.T
 		local f = CreateFrame("Frame", "SpikeSpotterCopyFrame", UIParent, "BackdropTemplate")
@@ -280,10 +284,10 @@ local function ShowCopy()
 		f:SetScript("OnDragStart", f.StartMoving)
 		f:SetScript("OnDragStop", f.StopMovingOrSizing)
 		tinsert(UISpecialFrames, "SpikeSpotterCopyFrame")
-		local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-		title:SetPoint("TOPLEFT", 12, -10)
-		title:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
-		title:SetText("SpikeSpotter report: Ctrl+C to copy")
+		local head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		head:SetPoint("TOPLEFT", 12, -10)
+		head:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
+		f.title = head
 		local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 		close:SetPoint("TOPRIGHT", -2, -2)
 		UI:SkinCloseButton(close, T, settingsWin.art)
@@ -305,7 +309,8 @@ local function ShowCopy()
 		f.edit = edit
 		copyFrame = f
 	end
-	copyFrame.text = ReportText()
+	copyFrame.title:SetText(title or COPY_TITLE)
+	copyFrame.text = text or ReportText()
 	copyFrame.edit:SetText(copyFrame.text)
 	copyFrame:Show()
 	copyFrame.edit:SetFocus()
@@ -335,8 +340,10 @@ local function BuildSettings()
 
 	-- always visible: the ranking is what SpikeSpotter is for
 	local top = w:Banner(112 + ROWS * 17)
-	top:Tiles(0, 0, 496, 2, {
+	top:Tiles(0, 0, 496, 3, {
 		{ "trash", "Reset", Reset, "Clears the ranking and the log. Do this before a test." },
+		{ "chart", "Addon report", function() ShowAddonReport() end,
+			"One addon at a time: its spikes per day, the events just before them and plain tips, with a summary for its author." },
 		{ "copy", "Copy report", ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post." },
 	}, 50)
 	local status = top:Text(2, -60, "", 490)
@@ -360,6 +367,24 @@ local function BuildSettings()
 			r[c] = top:Text(PAD + h[1], y, "", h[3])
 			r[c]:SetParent(card)
 		end
+		-- a click on a row opens the addon report for that addon
+		local hit = CreateFrame("Button", nil, card)
+		hit:SetPoint("TOPLEFT", card, "TOPLEFT", 1, y + 84)
+		hit:SetPoint("TOPRIGHT", card, "TOPRIGHT", -1, y + 84)
+		hit:SetHeight(17)
+		local glow = hit:CreateTexture(nil, "HIGHLIGHT")
+		glow:SetAllPoints()
+		glow:SetColorTexture(T.accent[1], T.accent[2], T.accent[3], 0.12)
+		hit:SetScript("OnClick", function() if r.name then ShowAddonReport(r.name) end end)
+		hit:SetScript("OnEnter", function(self)
+			if not r.name then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(r.name, 1, 1, 1)
+			GameTooltip:AddLine("Click: its spikes per day, the events before them and tips.", nil, nil, nil, true)
+			GameTooltip:Show()
+		end)
+		hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		r.hit = hit
 		rows[i] = r
 	end
 	w:OnRefresh(function()
@@ -373,6 +398,8 @@ local function BuildSettings()
 		end
 		for i, r in ipairs(rows) do
 			local e = list[i]
+			r.name = e and e.name
+			r.hit:SetShown(e ~= nil)
 			r[1]:SetText(e and (i .. ". " .. e.name) or "")
 			r[2]:SetText(e and format("%.0f", e.s.ms) or "")
 			r[3]:SetText(e and tostring(e.s.n) or "")
@@ -407,6 +434,312 @@ end
 local function EnsureSettings()
 	if not settingsWin then BuildSettings() end
 	return settingsWin
+end
+
+---------------------------------------------------------------------------
+-- Addon report: one addon's spikes per day, the events around them and plain tips
+---------------------------------------------------------------------------
+-- Everything is read from the log (the last LOG_MAX spikes); the totals at the top come from the
+-- ranking (since the last Reset). Built on first use, in the main window's theme.
+
+local DAYS_SHOWN = 10
+local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+
+-- Event groups for the tips, matched by name prefix, first match wins (BAG_UPDATE_COOLDOWN is a
+-- cooldown, CHAT_MSG_LOOT is loot): { when, what to try turning off, prefixes }.
+local EVENT_GROUPS = {
+	{ "on casts and cooldown updates", "its cooldown or action bar features",
+		{ "UNIT_SPELLCAST_", "SPELL_UPDATE_", "ACTIONBAR_", "BAG_UPDATE_COOLDOWN" } },
+	{ "when looting or when items reach your bags", "its loot or bag features",
+		{ "LOOT_", "CHAT_MSG_LOOT", "ITEM_DATA_LOAD_RESULT", "GET_ITEM_INFO_RECEIVED", "BAG_", "ITEM_PUSH" } },
+	{ "when combat starts or ends", "what it does at the start or end of combat", { "PLAYER_REGEN_" } },
+	{ "on quest progress (kills, quest items)", "its quest tracking or map pins", { "QUEST_", "UNIT_QUEST_LOG_CHANGED" } },
+	{ "after a loading screen or a zone change", "what it does on zone changes",
+		{ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "LOADING_SCREEN_", "NEW_WMO_CHUNK" } },
+	{ "on target, mouseover or nameplate changes", "its unit frames or nameplates",
+		{ "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_" } },
+	{ "on group changes", "its group or raid features", { "GROUP_ROSTER_UPDATE", "RAID_ROSTER_UPDATE", "PARTY_" } },
+	{ "on chat messages", "its chat features", { "CHAT_MSG_" } },
+	{ "when a vendor, bank, mailbox or the auction house opens", "its vendor, bank, mail or auction features",
+		{ "MERCHANT_", "BANKFRAME_", "MAIL_", "AUCTION_HOUSE_", "TRADE_" } },
+}
+local eventGroup = {} -- [event] = group index or false, decided once per name
+
+local function GroupOf(e)
+	local g = eventGroup[e]
+	if g == nil then
+		g = false
+		for i = 1, #EVENT_GROUPS do
+			for _, p in ipairs(EVENT_GROUPS[i][3]) do
+				if e:sub(1, #p) == p then g = i break end
+			end
+			if g then break end
+		end
+		eventGroup[e] = g
+	end
+	return g
+end
+
+-- What earlier tests found (CLAUDE.md), only what was seen.
+local LOOT_SEEN = "Seen in earlier tests: busy when looting (ITEM_DATA_LOAD_RESULT, BAG_UPDATE_DELAYED)."
+local QUEST_SEEN = "Seen in earlier tests: busy on kills with quest progress."
+local KNOWN = {
+	ForeverFishing = LOOT_SEEN,
+	WaylaidHelper = LOOT_SEEN,
+	ItemRack = "Seen in earlier tests: busy when combat starts or ends (its quick-access snapshots).",
+	QuestieTrace = QUEST_SEEN,
+	Guidelime = QUEST_SEEN,
+}
+
+local function IsLibrary(name)
+	return name:find("^Ace3") or name:find("^Lib") or name == "CallbackHandler-1.0"
+end
+
+local function DayLabel(day)
+	return format("%d %s", tonumber(day:sub(9, 10)) or 0, MONTHS[tonumber(day:sub(6, 7))] or "")
+end
+
+local function CountSorted(counts, limit)
+	local list = {}
+	for k, n in pairs(counts) do list[#list + 1] = { k, n } end
+	tsort(list, function(a, b) return a[2] > b[2] or (a[2] == b[2] and a[1] < b[1]) end)
+	local out = {}
+	for i = 1, min(limit, #list) do out[i] = format("%s (%d)", list[i][1], list[i][2]) end
+	return tconcat(out, ", ")
+end
+
+-- One addon in the log: count, sum and worst of its ms, per day, the events and zones before its
+-- spikes, the spikes per event group, and its last spikes (newest first).
+local function Analyse(name)
+	local a = { n = 0, sum = 0, max = 0, combat = 0, perDay = {}, events = {}, zones = {}, groups = {}, recent = {} }
+	local allDays, seenDay = {}, {}
+	local log = db.log
+	for i = #log, 1, -1 do
+		local r = log[i]
+		local day = type(r.t) == "string" and r.t:sub(1, 10) or "?"
+		if not seenDay[day] then
+			seenDay[day] = true
+			allDays[#allDays + 1] = day
+		end
+		local ms
+		for nm, v in (r.top or ""):gmatch("(%S+)=([%d%.]+)") do
+			if nm == name then ms = tonumber(v) break end
+		end
+		if ms then
+			a.n, a.sum, a.max = a.n + 1, a.sum + ms, max(a.max, ms)
+			if r.combat == 1 then a.combat = a.combat + 1 end
+			local d = a.perDay[day]
+			if not d then
+				d = { n = 0, sum = 0, max = 0 }
+				a.perDay[day] = d
+			end
+			d.n, d.sum, d.max = d.n + 1, d.sum + ms, max(d.max, ms)
+			local hit = {}
+			for e in (r.events or ""):gmatch("[^,%s]+") do
+				a.events[e] = (a.events[e] or 0) + 1
+				local g = GroupOf(e)
+				if g and not hit[g] then
+					hit[g] = true
+					a.groups[g] = (a.groups[g] or 0) + 1
+				end
+			end
+			if r.zone and r.zone ~= "" then a.zones[r.zone] = (a.zones[r.zone] or 0) + 1 end
+			if #a.recent < 10 then a.recent[#a.recent + 1] = { r = r, ms = ms } end
+		end
+	end
+	-- the newest days with any spike, oldest first, for the chart
+	tsort(allDays)
+	a.days = {}
+	for i = max(1, #allDays - DAYS_SHOWN + 1), #allDays do a.days[#a.days + 1] = allDays[i] end
+	return a
+end
+
+local function Tips(name, a)
+	local tips = {}
+	if KNOWN[name] then tips[#tips + 1] = KNOWN[name] end
+	if IsLibrary(name) then
+		tips[#tips + 1] = format("%s is a library: it runs code for the addons built on it, so the cause is one of those. Turn them off one at a time and watch %s in the ranking.", name, name)
+	end
+	if a.n > 0 then
+		local groups = {}
+		for g, c in pairs(a.groups) do
+			if c >= 2 and c >= a.n / 3 then groups[#groups + 1] = { g, c } end
+		end
+		tsort(groups, function(x, y) return x[2] > y[2] or (x[2] == y[2] and x[1] < y[1]) end)
+		for i = 1, min(2, #groups) do
+			local g, c = EVENT_GROUPS[groups[i][1]], groups[i][2]
+			tips[#tips + 1] = format("%s was busy %s (%d of its %d logged spikes): try turning off %s.", name, g[1], c, a.n, g[2])
+		end
+		if a.n >= 3 and a.combat >= a.n * 0.6 then
+			tips[#tips + 1] = "Most of its spikes were in combat: look in its options for something it can do less of while you fight."
+		end
+		if a.n >= 5 and a.sum / a.n < db.ms * 0.25 then
+			tips[#tips + 1] = format("Small but frequent: %.0f ms on average. It adds to spikes more than it causes them alone.", a.sum / a.n)
+		end
+		if a.n < 3 then
+			tips[#tips + 1] = format("Only %d logged spike%s so far: play longer before you judge it.", a.n, a.n == 1 and "" or "s")
+		end
+	end
+	if db.spikes >= 10 and db.engine >= db.spikes * 0.5 then
+		tips[#tips + 1] = "Half or more of all spikes are the game's own: turning addons off will not remove those."
+	end
+	tips[#tips + 1] = "To be sure: click Reset, turn it off, play the same way for a while and compare the ranking."
+	return tips
+end
+
+-- Plain text for a bug report to the addon's author.
+local function Summary(name, a)
+	local s = db.byAddon[name] or { n = 0, ms = 0, max = 0 }
+	local okV, ver = pcall(C_AddOns.GetAddOnMetadata, name, "Version")
+	local lines = {
+		format("%s%s: frame time spikes measured with SpikeSpotter", name, okV and type(ver) == "string" and ver ~= "" and (" " .. ver) or ""),
+		format("Client %s, SpikeSpotter %s, %s", GetBuildInfo and (GetBuildInfo()) or "", VERSION, date("%Y-%m-%d %H:%M")),
+		format("Since the last Reset: in %d spikes (frames over %d ms), %.0f ms on average, worst %.0f ms.", s.n, db.ms, s.n > 0 and s.ms / s.n or 0, s.max),
+		format("Logged: %d of the last %d spikes, %d of them in combat.", a.n, #db.log, a.combat),
+		"Events just before its spikes: " .. (a.n > 0 and CountSorted(a.events, 8) or "-"),
+		"Zones: " .. (next(a.zones) and CountSorted(a.zones, 5) or "-"),
+		"",
+		"Its last spikes (time | its ms | frame ms | events):",
+	}
+	for _, e in ipairs(a.recent) do
+		lines[#lines + 1] = format("%s | %.1f | %s | %s", e.r.t or "", e.ms, tostring(e.r.frame), e.r.events or "")
+	end
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = "Measured with the client's addon profiler (C_AddOnProfiler, LastTime): a spike is a frame over the threshold and much longer than usual; its ms is the time this addon used in that frame."
+	return tconcat(lines, "\n")
+end
+
+local reportPick -- the addon shown in the report
+
+local function BuildReport()
+	local T = settingsWin.T
+	reportWin = UI:CreateWindow({
+		name = "SpikeSpotterReportFrame", title = "Addon report", addon = "SpikeSpotter", compact = true,
+		width = 520, theme = T, db = db, posKey = "reportPoint",
+	})
+	local w = reportWin
+	local CHART_H, BAR_H = 128, 50
+	local b = w:Banner(470)
+	b:Dropdown(0, 0, "Addon", 260, function()
+		local items = {}
+		for _, e in ipairs(Ranking()) do items[#items + 1] = { e.name, format("%s (%d)", e.name, e.s.n) } end
+		return items
+	end, function() return reportPick end, function(v) reportPick = v end,
+		"The addons of the ranking, most total time first.", "Nothing recorded yet")
+	local copy = b:Button("Copy for its author", 180, function()
+		if not (reportPick and db.byAddon[reportPick]) then return end
+		ShowCopy(Summary(reportPick, Analyse(reportPick)), reportPick .. " summary: Ctrl+C to copy")
+	end, "A short summary to paste into a bug report or a comment for the addon's author.", "copy")
+	copy:SetPoint("TOPLEFT", b, "TOPLEFT", 496 - copy:GetWidth(), -18)
+	local stats = b:Text(0, -50, "", 496)
+
+	-- the chart on a card: spikes per day, the count over the bar, the average under the date
+	local card = CreateFrame("Frame", nil, b, "BackdropTemplate")
+	card:SetPoint("TOPLEFT", 0, -86)
+	card:SetPoint("TOPRIGHT", 0, -86)
+	card:SetHeight(CHART_H)
+	card:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+	UI:Paint(card, T.panel, 1)
+	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
+	local caption = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	caption:SetPoint("TOPLEFT", 10, -8)
+	caption:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
+	caption:SetText("Spikes per day (average ms under the date)")
+	local empty = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	empty:SetPoint("CENTER", 0, -6)
+	empty:SetTextColor(T.muted[1], T.muted[2], T.muted[3])
+	local colW = floor((496 - 20) / DAYS_SHOWN)
+	local cols = {}
+	for i = 1, DAYS_SHOWN do
+		local x = 10 + (i - 1) * colW
+		local c = CreateFrame("Frame", nil, card)
+		c:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", x, 8)
+		c:SetSize(colW, CHART_H - 30)
+		c.bar = c:CreateTexture(nil, "ARTWORK")
+		c.bar:SetColorTexture(T.accent[1], T.accent[2], T.accent[3], 0.85)
+		c.bar:SetWidth(colW - 14)
+		c.bar:SetPoint("BOTTOM", c, "BOTTOM", 0, 28)
+		c.count = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		c.count:SetPoint("BOTTOM", c.bar, "TOP", 0, 2)
+		c.day = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		c.day:SetPoint("BOTTOM", c, "BOTTOM", 0, 14)
+		c.day:SetTextColor(T.text[1], T.text[2], T.text[3])
+		c.avg = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		c.avg:SetPoint("BOTTOM", c, "BOTTOM", 0, 0)
+		c.avg:SetTextColor(T.muted[1], T.muted[2], T.muted[3])
+		c:EnableMouse(true)
+		c:SetScript("OnEnter", function(self)
+			if not self.tip then return end
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(self.tip[1], 1, 1, 1)
+			GameTooltip:AddLine(self.tip[2], nil, nil, nil, true)
+			GameTooltip:Show()
+		end)
+		c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		cols[i] = c
+	end
+
+	local function Heading(y, text)
+		local fs = b:Text(0, y, text, 496)
+		fs:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
+	end
+	Heading(-224, "Events just before its spikes")
+	local evText = b:Text(0, -240, "", 496)
+	Heading(-276, "Tips")
+	local tips = b:Text(0, -292, "", 496)
+	tips:SetTextColor(T.text[1], T.text[2], T.text[3])
+	tips:SetSpacing(3)
+
+	w:OnRefresh(function()
+		local list = Ranking()
+		if not (reportPick and db.byAddon[reportPick]) then reportPick = list[1] and list[1].name end
+		local name = reportPick
+		if not name then
+			stats:SetText("Nothing recorded yet. Play as usual, then come back here.")
+			evText:SetText("")
+			tips:SetText("")
+			empty:SetText("No spikes yet")
+			for _, c in ipairs(cols) do c:Hide() end
+			return
+		end
+		local a, s = Analyse(name), db.byAddon[name]
+		stats:SetText(format("Since the last Reset: %d spikes, %.0f ms on average, worst %.0f ms. In the log: %d of the last %d spikes, %d of them in combat.",
+			s.n, s.n > 0 and s.ms / s.n or 0, s.max, a.n, #db.log, a.combat))
+		local top = 0
+		for _, day in ipairs(a.days) do
+			local d = a.perDay[day]
+			if d and d.n > top then top = d.n end
+		end
+		empty:SetText(top == 0 and "Not in the log (older spikes are dropped after " .. LOG_MAX .. ")" or "")
+		for i, c in ipairs(cols) do
+			local day = a.days[i]
+			c:SetShown(day ~= nil and top > 0)
+			if day and top > 0 then
+				local d = a.perDay[day]
+				local n = d and d.n or 0
+				c.bar:SetHeight(max(1, floor(BAR_H * n / top + 0.5)))
+				c.bar:SetAlpha(n > 0 and 1 or 0.25)
+				c.count:SetText(n > 0 and tostring(n) or "")
+				c.day:SetText(DayLabel(day))
+				c.avg:SetText(n > 0 and format("%.0f ms", d.sum / n) or "")
+				c.tip = { DayLabel(day), n > 0 and format("%d spikes, %.0f ms on average, worst %.0f ms.", n, d.sum / n, d.max) or "No spikes that day." }
+			end
+		end
+		evText:SetText(a.n > 0 and CountSorted(a.events, 6) or "-")
+		local t = Tips(name, a)
+		for i = 1, #t do t[i] = "- " .. t[i] end
+		tips:SetText(tconcat(t, "\n"))
+	end)
+end
+
+-- name: the addon to show; none: the one shown last, else the top of the ranking.
+function ShowAddonReport(name)
+	if not db then return end
+	EnsureSettings()
+	if not reportWin then BuildReport() end
+	if name then reportPick = name end
+	if reportWin:IsShown() then reportWin:Refresh() else reportWin:Show() end
+	reportWin:Raise()
 end
 
 local function ToggleSettings()

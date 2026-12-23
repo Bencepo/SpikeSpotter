@@ -6,6 +6,7 @@ SpikeSpotter 2.0: a new window with the ranking always in view, the look of the 
 
 ### New
 
+- Addon report: a new window for one addon at a time, opened with the Addon report tile or a click on a row of the ranking. It shows the addon's spikes per day as a bar chart (with the average ms), the game events just before its spikes, and plain tips from what it found (for example "busy when looting: try turning off its loot or bag features"), and a button that copies a short summary for a bug report to the addon's author.
 - The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections.
 - Appearance > window look: opacity and background colour of the addon's windows (apply at once; the settings window keeps its own colours and stays solid), the background can be switched off entirely, and an accent colour of your own (applies after a reload), with Reset look.
 - Short command /ss opens the addon (next to the long one).

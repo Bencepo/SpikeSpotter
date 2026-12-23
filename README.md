@@ -10,6 +10,7 @@
 - **Ranking of the culprits.** Every addon in a spike, with total time, count and its worst frame.
 - **Game or addon?** Spikes without a notable addon share count as the game's own: then disabling addons will not help.
 - **Context.** The game events just before each spike, so you see when an addon gets expensive.
+- **Addon report.** One addon at a time: its spikes per day as a chart, the events just before them and plain tips on what to try, with a short summary to send to its author.
 - **Copy report.** Ranking and the last 100 spikes as text for a bug report or forum post.
 - **Off when you are done.** One switch stops all measuring; then it costs nothing.
 
