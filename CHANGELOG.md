@@ -2,11 +2,26 @@
 
 ## Unreleased
 
-- On a client without the addon profiler the window now says so above the ranking, instead of the spike count (before, only a chat line at login said it, and the window waited for spikes that could never come).
-- Copy report: the report window has the look of the SpikeSpotter window (style, window look, accent line, close X). The text is read-only and stays selected, so Ctrl+C always copies the whole report; a click into it selects it all again.
-- Code: an unused game global removed from the lint settings; no visible change.
-- Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them.
+SpikeSpotter 2.0: a new window with the ranking always in view, the look of the Bencepo logo family with styles and a window look of your own, a themed copy report, /ss, and fixes for taint and long addon names.
+
+### New
+
+- The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections.
+- Appearance > window look: opacity and background colour of the addon's windows (apply at once; the settings window keeps its own colours and stays solid), the background can be switched off entirely, and an accent colour of your own (applies after a reload), with Reset look.
+- Short command /ss opens the addon (next to the long one).
+- /spike menu (or /spike settings, or /spike alone) opens the window.
+
+### Look
+
+- New look of the settings window: the logo large at the top with the name in Cinzel, Report a bug, Ko-fi and the website as round buttons, the main actions as tiles with icons, sections with icons and switches instead of tick boxes.
+- Colours of the Bencepo logo family (warm black, SpikeSpotter red). Appearance > Style: Logo, Slate (the old blue grey) or Graphite; applies after a reload.
 - The logo in the game (header of the windows) is round now, without the dark square corners, so it fits every background colour.
+- Copy report: the report window has the look of the SpikeSpotter window (style, window look, accent line, close X). The text is read-only and stays selected, so Ctrl+C always copies the whole report; a click into it selects it all again.
+- Readable without a background: with the window background off, the texts get an outline.
+- Section titles are centred; dropdowns stay inside the window (a long choice uses a smaller font) and show a chevron.
+- Settings: the options of a section are centred from top to bottom; with one column also from left to right.
+- Settings: switch labels and slider bars always stay inside their section (smaller font or a second line where needed).
+- No text in the windows is cut off any more: buttons, tiles and dropdowns grow or wrap to fit their text.
 - Shared settings window (BencepoUI 20): simpler and faster code, no visible change.
 - Shared settings window (BencepoUI 21): the colour boxes of the window look (background and accent colour) open a small colour picker in the addon's look, with 16 presets and a hex field, instead of the game's. The prompt to reload after a style or accent change is a small window in the same look.
 - Shared settings window (BencepoUI 22): a background colour of your own under Appearance > window look now also colours the panels and lists, darker than the frame so the texts stay readable. The colour picker offers a light silver grey instead of a second blue.
@@ -18,19 +33,15 @@
 - Shared toolkit updated to BencepoUI 28 (auction house helpers for VendorFloor and TransmogSweep: centred tab text, the auction house window movable by its header); no visible change here.
 - Shared toolkit updated to BencepoUI 29 (choices as dropdown rows in the Edit Mode panel, for SwingCast's strip presets later); no visible change here.
 - Shared toolkit updated to BencepoUI 30 (a confirm dialog in the popup look, for ProfCD's questions later; Edit Mode panels can be redrawn by the addon); no visible change here.
-- Readable without a background: with the window background off, the texts get an outline.
-- Appearance > window look: opacity and background colour of the addon's windows (apply at once; the settings window keeps its own colours and stays solid), the background can be switched off entirely, and an accent colour of your own (applies after a reload), with Reset look.
-- Short command /ss opens the addon (next to the long one).
+- Code: an unused game global removed from the lint settings; no visible change.
+- Code tidied up for 2.0 (shorter, same behaviour); no visible change.
+
+### Fixes
+
+- Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them.
 - Fix: the settings toolkit no longer taints the game's popups and Escape menu (blocked actions such as stopping a cast or opening the spellbook).
-- Settings: the options of a section are centred from top to bottom; with one column also from left to right.
-- Settings: switch labels and slider bars always stay inside their section (smaller font or a second line where needed).
-- Section titles are centred; dropdowns stay inside the window (a long choice uses a smaller font) and show a chevron.
 - The ranking columns have more room, so long addon names no longer run into the numbers.
-- No text in the windows is cut off any more: buttons, tiles and dropdowns grow or wrap to fit their text.
-- New look of the settings window: the logo large at the top with the name in Cinzel, Report a bug, Ko-fi and the website as round buttons, the main actions as tiles with icons, sections with icons and switches instead of tick boxes.
-- The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections.
-- Colours of the Bencepo logo family (warm black, SpikeSpotter red). Appearance > Style: Logo, Slate (the old blue grey) or Graphite; applies after a reload.
-- /spike menu (or /spike settings, or /spike alone) opens the window.
+- On a client without the addon profiler the window now says so above the ranking, instead of the spike count (before, only a chat line at login said it, and the window waited for spikes that could never come).
 
 ## 1.1.1
 

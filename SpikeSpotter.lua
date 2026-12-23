@@ -6,7 +6,7 @@
 -- and records which addons used that frame and which game events fired just before. The ranking
 -- and a copyable log are shown in a window of its own; the log is also kept in SpikeSpotterDB.
 
-local ADDON, ns = ...
+local ADDON = ...
 local pairs, ipairs, tostring, pcall, wipe, type = pairs, ipairs, tostring, pcall, wipe, type
 local max, min, floor = math.max, math.min, math.floor
 local tconcat, tsort = table.concat, table.sort
@@ -17,6 +17,7 @@ if VERSION:find("@") then VERSION = "dev" end
 local BUG_URL = "https://github.com/Bencepo/SpikeSpotter/issues/new/choose"
 local PREFIX = "|cffff8a3dSpikeSpotter:|r "
 local ACCENT = { 0.898, 0.224, 0.176, 1 } -- the red of the logo
+local UI = LibStub("BencepoUI-1.0") -- loaded before this file (.toc)
 
 local P = C_AddOnProfiler
 local M = Enum and Enum.AddOnProfilerMetric
@@ -236,22 +237,25 @@ end
 
 local reportLines = {}
 
+local function Line(text) reportLines[#reportLines + 1] = text end
+
 local function ReportText()
 	wipe(reportLines)
 	local build = GetBuildInfo and (GetBuildInfo()) or ""
-	reportLines[#reportLines + 1] = format("SpikeSpotter %s, client %s, %s", VERSION, build, date("%Y-%m-%d %H:%M"))
-	reportLines[#reportLines + 1] = format("%d spikes over %d ms, %d without a notable addon share (game)", db.spikes, db.ms, db.engine)
-	reportLines[#reportLines + 1] = ""
-	reportLines[#reportLines + 1] = "Addon: total ms / spikes / worst ms"
+	Line(format("SpikeSpotter %s, client %s, %s", VERSION, build, date("%Y-%m-%d %H:%M")))
+	Line(format("%d spikes over %d ms, %d without a notable addon share (game)", db.spikes, db.ms, db.engine))
+	Line("")
+	Line("Addon: total ms / spikes / worst ms")
 	for i, e in ipairs(Ranking()) do
 		if i > 20 then break end
-		reportLines[#reportLines + 1] = format("%d. %s: %.0f / %d / %.0f", i, e.name, e.s.ms, e.s.n, e.s.max)
+		Line(format("%d. %s: %.0f / %d / %.0f", i, e.name, e.s.ms, e.s.n, e.s.max))
 	end
-	reportLines[#reportLines + 1] = ""
-	reportLines[#reportLines + 1] = "Last spikes (time, frame ms, addon ms, combat, addons, events)"
-	for i = max(1, #db.log - 99), #db.log do
-		local r = db.log[i]
-		reportLines[#reportLines + 1] = format("%s | %s | %s | %s | %s | %s", r.t, r.frame, r.addons, r.combat == 1 and "combat" or "-", r.top ~= "" and r.top or "-", r.events)
+	Line("")
+	Line("Last spikes (time, frame ms, addon ms, combat, addons, events)")
+	local log = db.log
+	for i = max(1, #log - 99), #log do
+		local r = log[i]
+		Line(format("%s | %s | %s | %s | %s | %s", r.t, r.frame, r.addons, r.combat == 1 and "combat" or "-", r.top ~= "" and r.top or "-", r.events))
 	end
 	return tconcat(reportLines, "\n")
 end
@@ -262,7 +266,7 @@ local WHITE = "Interface\\Buttons\\WHITE8x8"
 -- Read-only: typing puts the report back, so Ctrl+C always copies all of it.
 local function ShowCopy()
 	if not copyFrame then
-		local UI, T = LibStub("BencepoUI-1.0"), settingsWin.T
+		local T = settingsWin.T
 		local f = CreateFrame("Frame", "SpikeSpotterCopyFrame", UIParent, "BackdropTemplate")
 		f:SetSize(560, 360)
 		f:SetPoint("CENTER")
@@ -320,7 +324,6 @@ local function ApplyMinimap()
 end
 
 local function BuildSettings()
-	local UI = LibStub("BencepoUI-1.0")
 	-- colours of the logo family with SpikeSpotter's red; the player's style (Appearance) on top
 	settingsWin = UI:CreateWindow({
 		name = "SpikeSpotterFrame", title = "SpikeSpotter", addon = "SpikeSpotter", subtitle = VERSION,
@@ -344,7 +347,7 @@ local function BuildSettings()
 	card:SetPoint("TOPRIGHT", 0, -82)
 	card:SetHeight(30 + ROWS * 17)
 	card:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-	LibStub("BencepoUI-1.0"):Paint(card, T.panel, 1)
+	UI:Paint(card, T.panel, 1)
 	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
 	for _, h in ipairs(COLUMNS) do
 		local head = top:Text(PAD + h[1], -90, h[2], 120)
@@ -486,5 +489,3 @@ boot:SetScript("OnEvent", function(self)
 	eventFrame:SetScript("OnEvent", OnEvent)
 	Apply()
 end)
-
-ns.ToggleSettings = ToggleSettings
