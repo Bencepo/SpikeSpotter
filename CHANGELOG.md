@@ -6,6 +6,12 @@ SpikeSpotter 2.0: a new window with the ranking always in view, the look of the 
 
 ### New
 
+- Settings window with a compact header (logo next to the name, Report a bug and What's new as round buttons); the sections still open and close and remember it. New section "Share settings" (BencepoUI 33).
+- Report a bug (round bug button in the settings header): a window with the link for a new issue and a report to copy: version, game client, language, the errors this addon caught (with how often) and its last steps. "Clear errors" empties the list.
+- When this addon causes a Lua error, a small message says so once per error and session (never in combat); a click opens the report.
+- What's new: after an update, once per version, a window lists the changes of that version. Switch "Show after an update" in it; the round sparkle button in the settings header opens it any time.
+- Share settings: Export gives your settings as one line of text, Import takes such a line and shows each change ("setting: now -> new") before anything is applied. Window positions, histories and records are not part of it.
+- Shared toolkit updated to BencepoUI 33.
 - Addon report: a new window for one addon at a time, opened with the Addon report tile or a click on a row of the ranking. It shows the addon's spikes per day as a bar chart (with the average ms), the game events just before its spikes, and plain tips from what it found (for example "busy when looting: try turning off its loot or bag features"), and a button that copies a short summary for a bug report to the addon's author.
 - The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections.
 - Appearance > window look: opacity and background colour of the addon's windows (apply at once; the settings window keeps its own colours and stays solid), the background can be switched off entirely, and an accent colour of your own (applies after a reload), with Reset look.
