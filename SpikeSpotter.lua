@@ -6,7 +6,7 @@
 -- and records which addons used that frame and which game events fired just before. The ranking
 -- and a copyable log are shown in a window of its own; the log is also kept in SpikeSpotterDB.
 
-local ADDON = ...
+local ADDON, ns = ...
 local pairs, ipairs, tostring, pcall, wipe, type = pairs, ipairs, tostring, pcall, wipe, type
 local max, min, floor = math.max, math.min, math.floor
 local tconcat, tsort = table.concat, table.sort
@@ -333,7 +333,7 @@ local function BuildSettings()
 	settingsWin = UI:CreateWindow({
 		name = "SpikeSpotterFrame", title = "SpikeSpotter", addon = "SpikeSpotter", subtitle = VERSION,
 		width = 520, height = 400, theme = UI:ApplyStyle({ accent = ACCENT }, db.style, UI:Look(db)),
-		db = db, posKey = "settingsPoint", bugUrl = BUG_URL,
+		db = db, posKey = "settingsPoint", bugUrl = BUG_URL, compact = 52,
 	})
 	local w = settingsWin
 	local X, PAD = 16, 10 -- left edge of the sections, of the banner
@@ -429,6 +429,10 @@ local function BuildSettings()
 	end, "Colours of SpikeSpotter's window. Applies after reloading the interface.")
 	sec:Text(260, -10, "A new style applies after reloading the interface (/reload).", 230)
 	sec:WindowLook(UI:Look(db))
+
+	-- settings strings (BencepoUI 33)
+	sec = w:Section("share", "Share settings", 40, "users")
+	sec:ShareSettings(X, -8)
 end
 
 local function EnsureSettings()
@@ -785,7 +789,10 @@ end
 SLASH_SPIKESPOTTER1 = "/spike"
 SLASH_SPIKESPOTTER2 = "/spikespotter"
 SLASH_SPIKESPOTTER3 = "/ss"
-SlashCmdList.SPIKESPOTTER = ToggleSettings -- /spike, /spike menu or /spike settings: the window
+SlashCmdList.SPIKESPOTTER = function(msg) -- /spike, /spike menu or /spike settings: the window
+	UI:Trail(ADDON, "/spike " .. tostring(msg or ""))
+	ToggleSettings()
+end
 
 ---------------------------------------------------------------------------
 -- Start
@@ -811,6 +818,13 @@ boot:SetScript("OnEvent", function(self)
 	db.quiet = nil
 	RegisterMinimap()
 	pcall(RegisterSettings)
+	-- Report a bug, What's new and settings strings (BencepoUI 33): threshold, chat, look; no log
+	pcall(function()
+		UI:Register(ADDON, { sv = db, bugUrl = BUG_URL, site = "https://bencepo.github.io/spikespotter/",
+			whatsNew = ns.WhatsNew, theme = function() return settingsWin and settingsWin.T or UI:ApplyStyle({ accent = ACCENT }, db.style, UI:Look(db)) end,
+			share = { version = 1, db = function() return db end,
+				keys = { { "ms", "Spike threshold" }, { "enabled", "Watch for spikes" }, { "chat", "Chat line per spike" }, "style", "look" } } })
+	end)
 	if not (P and M and P.GetAddOnMetric and M.LastTime) then
 		print(PREFIX .. "this client has no addon profiler (C_AddOnProfiler), SpikeSpotter cannot measure.")
 		return
