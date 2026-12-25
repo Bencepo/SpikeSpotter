@@ -601,6 +601,9 @@ end
 local function Summary(name, a)
 	local s = db.byAddon[name] or { n = 0, ms = 0, max = 0 }
 	local okV, ver = pcall(C_AddOns.GetAddOnMetadata, name, "Version")
+	-- a dev copy keeps the packager's placeholder ("@project-version@"): it says "dev" instead
+	if okV and type(ver) == "string" then ver = ver:gsub("@project%-version@", "dev") end
+	if okV and type(ver) == "string" and ver:find("@") then ver = "dev" end
 	local lines = {
 		format("%s%s: frame time spikes measured with SpikeSpotter", name, okV and type(ver) == "string" and ver ~= "" and (" " .. ver) or ""),
 		format("Client %s, SpikeSpotter %s, %s", GetBuildInfo and (GetBuildInfo()) or "", VERSION, date("%Y-%m-%d %H:%M")),

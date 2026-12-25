@@ -40,9 +40,10 @@ ns.WhatsNew = {
 	{ 1, "Code: an unused game global removed from the lint settings; no visible change." },
 	{ 1, "Code tidied up for 2.0 (shorter, same behaviour); no visible change." },
 	{ "h", "Fixes" },
+	{ 1, "Addon report: an addon installed from its source (a dev copy) showed the packager's placeholder \"@project-version@\" as its version in the copied summary; it now says \"dev\"." },
 	{ 1, "Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them." },
 	{ 1, "Fix: the settings toolkit no longer taints the game's popups and Escape menu (blocked actions such as stopping a cast or opening the spellbook)." },
 	{ 1, "The ranking columns have more room, so long addon names no longer run into the numbers." },
 	{ 1, "On a client without the addon profiler the window now says so above the ranking, instead of the spike count (before, only a chat line at login said it, and the window waited for spikes that could never come)." },
 }
-ns.WhatsNewSum = "84add5b4"
+ns.WhatsNewSum = "c6a113a1"

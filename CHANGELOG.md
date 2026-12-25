@@ -46,6 +46,7 @@ SpikeSpotter 2.0: a new window with the ranking always in view, the look of the 
 
 ### Fixes
 
+- Addon report: an addon installed from its source (a dev copy) showed the packager's placeholder "@project-version@" as its version in the copied summary; it now says "dev".
 - Fix: Options > AddOns > SpikeSpotter > Open no longer closes the game's options (that tainted them). The SpikeSpotter window opens on top of them.
 - Fix: the settings toolkit no longer taints the game's popups and Escape menu (blocked actions such as stopping a cast or opening the spellbook).
 - The ranking columns have more room, so long addon names no longer run into the numbers.
