@@ -9,7 +9,7 @@ ns.WhatsNew = {
 	{ 1, "When this addon causes a Lua error, a small message says so once per error and session (never in combat); a click opens the report." },
 	{ 1, "What's new: after an update, once per version, a window lists the changes of that version. Switch \"Show after an update\" in it; the round sparkle button in the settings header opens it any time." },
 	{ 1, "Share settings: Export gives your settings as one line of text, Import takes such a line and shows each change (\"setting: now -> new\") before anything is applied. Window positions, histories and records are not part of it." },
-	{ 1, "Shared toolkit updated to BencepoUI 33." },
+	{ 1, "Shared toolkit updated to BencepoUI 34." },
 	{ 1, "Addon report: a new window for one addon at a time, opened with the Addon report tile or a click on a row of the ranking. It shows the addon's spikes per day as a bar chart (with the average ms), the game events just before its spikes, and plain tips from what it found (for example \"busy when looting: try turning off its loot or bag features\"), and a button that copies a short summary for a bug report to the addon's author." },
 	{ 1, "The window keeps the ranking, Reset and Copy report always in view; the settings below are in sections that open and close with a click on their heading, all closed at first. The window is only as tall as the open sections." },
 	{ 1, "Appearance > window look: opacity and background colour of the addon's windows (apply at once; the settings window keeps its own colours and stays solid), the background can be switched off entirely, and an accent colour of your own (applies after a reload), with Reset look." },
@@ -44,4 +44,4 @@ ns.WhatsNew = {
 	{ 1, "The ranking columns have more room, so long addon names no longer run into the numbers." },
 	{ 1, "On a client without the addon profiler the window now says so above the ranking, instead of the spike count (before, only a chat line at login said it, and the window waited for spikes that could never come)." },
 }
-ns.WhatsNewSum = "3231433e"
+ns.WhatsNewSum = "4774433f"
