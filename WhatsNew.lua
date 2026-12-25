@@ -4,6 +4,7 @@ local _, ns = ...
 ns.WhatsNew = {
 	{ "p", "SpikeSpotter 2.0: a new window with the ranking always in view, the look of the Bencepo logo family with styles and a window look of your own, a themed copy report, /ss, and fixes for taint and long addon names." },
 	{ "h", "New" },
+	{ 1, "Settings reorganised: \"Watch for spikes\" sits above the ranking, the ranking says that a click on a row opens its report, and the Minimap button moved to Appearance." },
 	{ 1, "Settings window with a compact header (logo next to the name, Report a bug and What's new as round buttons); the sections still open and close and remember it. New section \"Share settings\" (BencepoUI 33)." },
 	{ 1, "Report a bug (round bug button in the settings header): a window with the link for a new issue and a report to copy: version, game client, language, the errors this addon caught (with how often) and its last steps. \"Clear errors\" empties the list." },
 	{ 1, "When this addon causes a Lua error, a small message says so once per error and session (never in combat); a click opens the report." },
@@ -44,4 +45,4 @@ ns.WhatsNew = {
 	{ 1, "The ranking columns have more room, so long addon names no longer run into the numbers." },
 	{ 1, "On a client without the addon profiler the window now says so above the ranking, instead of the spike count (before, only a chat line at login said it, and the window waited for spikes that could never come)." },
 }
-ns.WhatsNewSum = "261f99da"
+ns.WhatsNewSum = "84add5b4"

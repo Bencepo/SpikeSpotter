@@ -339,38 +339,44 @@ local function BuildSettings()
 	local X, PAD = 16, 10 -- left edge of the sections, of the banner
 
 	-- always visible: the ranking is what SpikeSpotter is for
-	local top = w:Banner(112 + ROWS * 17)
+	-- menu audit (Dec 25): "Watch for spikes" sits in the banner (SpikeSpotter does nothing without it),
+	-- everything under it moves down by DY
+	local DY = 26
+	local top = w:Banner(112 + DY + ROWS * 17)
 	top:Tiles(0, 0, 496, 3, {
 		{ "trash", "Reset", Reset, "Clears the ranking and the log. Do this before a test." },
 		{ "chart", "Addon report", function() ShowAddonReport() end,
 			"One addon at a time: its spikes per day, the events just before them and plain tips, with a summary for its author." },
 		{ "copy", "Copy report", ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post." },
 	}, 50)
-	local status = top:Text(2, -60, "", 490)
+	top:Check(0, -58, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
+		function() return db.enabled end, function(v) db.enabled = v Apply() end)
+	local status = top:Text(2, -60 - DY, "", 490)
 	-- the ranking on a card of its own
 	local T = w.T
 	local card = CreateFrame("Frame", nil, top, "BackdropTemplate")
-	card:SetPoint("TOPLEFT", 0, -82)
-	card:SetPoint("TOPRIGHT", 0, -82)
+	card:SetPoint("TOPLEFT", 0, -82 - DY)
+	card:SetPoint("TOPRIGHT", 0, -82 - DY)
 	card:SetHeight(30 + ROWS * 17)
 	card:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
 	UI:Paint(card, T.panel, 1)
 	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
 	for _, h in ipairs(COLUMNS) do
-		local head = top:Text(PAD + h[1], -90, h[2], 120)
+		-- the first column says what a click on a row does (menu audit)
+		local head = top:Text(PAD + h[1], -90 - DY, h[1] == 0 and (h[2] .. "  (click a row for its report)") or h[2], h[1] == 0 and h[3] or 120)
 		head:SetParent(card)
 		head:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
 	end
 	for i = 1, ROWS do
-		local y, r = -92 - i * 17, {}
+		local y, r = -92 - DY - i * 17, {}
 		for c, h in ipairs(COLUMNS) do
 			r[c] = top:Text(PAD + h[1], y, "", h[3])
 			r[c]:SetParent(card)
 		end
 		-- a click on a row opens the addon report for that addon
 		local hit = CreateFrame("Button", nil, card)
-		hit:SetPoint("TOPLEFT", card, "TOPLEFT", 1, y + 84)
-		hit:SetPoint("TOPRIGHT", card, "TOPRIGHT", -1, y + 84)
+		hit:SetPoint("TOPLEFT", card, "TOPLEFT", 1, y + 84 + DY)
+		hit:SetPoint("TOPRIGHT", card, "TOPRIGHT", -1, y + 84 + DY)
 		hit:SetHeight(17)
 		local glow = hit:CreateTexture(nil, "HIGHLIGHT")
 		glow:SetAllPoints()
@@ -409,13 +415,9 @@ local function BuildSettings()
 	end)
 
 	-- collapsible sections, all closed at first
-	local sec = w:Section("monitoring", "Monitoring", 80, "pulse")
-	sec:Check(X, -8, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
-		function() return db.enabled end, function(v) db.enabled = v Apply() end)
-	sec:Check(X, -32, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
+	local sec = w:Section("monitoring", "Monitoring", 56, "pulse")
+	sec:Check(X, -8, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
 		function() return db.chat end, function(v) db.chat = v end)
-	sec:Check(X, -56, "Minimap button", "Show the SpikeSpotter button at the minimap.",
-		function() return not db.minimap.hide end, function(v) db.minimap.hide = not v ApplyMinimap() end)
 	sec:Slider(260, -8, "Spike threshold", 20, 150, 5, function() return db.ms end,
 		function(v) db.ms = v end, "A frame counts as a spike when it takes at least this long and much longer than usual.", 220,
 		function(v) return v .. " ms" end)
@@ -428,6 +430,10 @@ local function BuildSettings()
 		UI:AskReload()
 	end, "Colours of SpikeSpotter's window. Applies after reloading the interface.")
 	sec:Text(260, -10, "A new style applies after reloading the interface (/reload).", 230)
+	-- the minimap switch sits with the look in every Bencepo addon (menu audit, Dec 25)
+	sec:Check(X, -58, "Minimap button", "Show the SpikeSpotter button at the minimap.",
+		function() return not db.minimap.hide end, function(v) db.minimap.hide = not v ApplyMinimap() end)
+	sec.h = 82
 	sec:WindowLook(UI:Look(db))
 
 	-- settings strings (BencepoUI 33)

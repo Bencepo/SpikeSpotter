@@ -6,6 +6,7 @@ SpikeSpotter 2.0: a new window with the ranking always in view, the look of the 
 
 ### New
 
+- Settings reorganised: "Watch for spikes" sits above the ranking, the ranking says that a click on a row opens its report, and the Minimap button moved to Appearance.
 - Settings window with a compact header (logo next to the name, Report a bug and What's new as round buttons); the sections still open and close and remember it. New section "Share settings" (BencepoUI 33).
 - Report a bug (round bug button in the settings header): a window with the link for a new issue and a report to copy: version, game client, language, the errors this addon caught (with how often) and its last steps. "Clear errors" empties the list.
 - When this addon causes a Lua error, a small message says so once per error and session (never in combat); a click opens the report.
