@@ -536,7 +536,7 @@ local function Analyse(name)
 			allDays[#allDays + 1] = day
 		end
 		local top, ms = r.top or "", nil
-		local at = 0
+		local at = 0 ---@type integer?
 		if top:sub(1, #first) ~= first then at = top:find(later, 1, true) end
 		if at then ms = tonumber(top:match("^[%d%.]+", at + #later)) end
 		if ms then
