@@ -633,6 +633,13 @@ local function BuildReport()
 	local w = reportWin
 	local CHART_H, BAR_H = 128, 50
 	local b = w:Banner(470)
+	-- the first refresher: the dropdown below already shows the addon picked here
+	w:OnRefresh(function()
+		if not (reportPick and db.byAddon[reportPick]) then
+			local first = Ranking()[1]
+			reportPick = first and first.name
+		end
+	end)
 	b:Dropdown(0, 0, "Addon", 260, function()
 		local items = {}
 		for _, e in ipairs(Ranking()) do items[#items + 1] = { e.name, format("%s (%d)", e.name, e.s.n) } end
@@ -704,8 +711,6 @@ local function BuildReport()
 	tips:SetSpacing(3)
 
 	w:OnRefresh(function()
-		local list = Ranking()
-		if not (reportPick and db.byAddon[reportPick]) then reportPick = list[1] and list[1].name end
 		local name = reportPick
 		if not name then
 			stats:SetText("Nothing recorded yet. Play as usual, then come back here.")

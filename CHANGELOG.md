@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Addon report: the Addon dropdown now names the addon shown when the window opens (it said "Nothing recorded yet").
+
 ## 2.0.0
 
 SpikeSpotter 2.0: an addon report per addon with a chart and tips, the ranking always in view, a new look, and fixes for taint and long addon names.
