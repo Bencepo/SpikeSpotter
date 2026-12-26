@@ -212,6 +212,8 @@ end
 
 local function Reset()
 	db.spikes, db.engine, db.byAddon, db.log = 0, 0, {}, {}
+	-- the main window redraws after its tile; an open addon report needs telling
+	if reportWin then reportWin:Refresh() end
 end
 
 ---------------------------------------------------------------------------

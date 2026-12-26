@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Addon report: the Addon dropdown now names the addon shown when the window opens (it said "Nothing recorded yet").
+- Reset now also clears an addon report that is open.
 
 ## 2.0.0
 
