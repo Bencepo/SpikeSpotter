@@ -839,6 +839,8 @@ boot:SetScript("OnEvent", function(self)
 		UI:Register(ADDON, { sv = db, bugUrl = BUG_URL, site = "https://bencepo.github.io/spikespotter/",
 			whatsNew = ns.WhatsNew, theme = function() return settingsWin and settingsWin.T or UI:ApplyStyle({ accent = ACCENT }, db.style, UI:Look(db)) end,
 			share = { version = 1, db = function() return db end,
+				-- an imported "Watch for spikes" counts at once, also without the reload
+				after = function() if db.enabled ~= (monitor and monitor:GetScript("OnUpdate") ~= nil) then Apply() end end,
 				keys = { { "ms", "Spike threshold" }, { "enabled", "Watch for spikes" }, { "chat", "Chat line per spike" }, "style", "look" } } })
 	end)
 	if not (P and M and P.GetAddOnMetric and M.LastTime) then

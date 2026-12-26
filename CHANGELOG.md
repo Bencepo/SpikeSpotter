@@ -4,6 +4,7 @@
 
 - Addon report: the Addon dropdown now names the addon shown when the window opens (it said "Nothing recorded yet").
 - Reset now also clears an addon report that is open.
+- Import settings: "Watch for spikes" from the imported text now starts or stops the watching at once, also if you do not reload.
 
 ## 2.0.0
 
