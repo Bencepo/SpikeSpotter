@@ -706,10 +706,11 @@ local function BuildReport()
 	local function Heading(y, text)
 		local fs = b:Text(0, y, text, 496)
 		fs:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
+		return fs
 	end
 	Heading(-224, "Events just before its spikes")
 	local evText = b:Text(0, -240, "", 496)
-	Heading(-276, "Tips")
+	local tipsHead = Heading(-276, "Tips")
 	local tips = b:Text(0, -292, "", 496)
 	tips:SetTextColor(T.text[1], T.text[2], T.text[3])
 	tips:SetSpacing(3)
@@ -748,6 +749,10 @@ local function BuildReport()
 			end
 		end
 		evText:SetText(a.n > 0 and CountSorted(a.events, 6) or "-")
+		-- long event names take three lines: the tips start below them
+		local y = math.min(-276, -240 - math.ceil(evText:GetStringHeight() or 0) - 8)
+		tipsHead:SetPoint("TOPLEFT", 0, y)
+		tips:SetPoint("TOPLEFT", 0, y - 16)
 		local t = Tips(name, a)
 		for i = 1, #t do t[i] = "- " .. t[i] end
 		tips:SetText(tconcat(t, "\n"))
