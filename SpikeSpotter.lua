@@ -526,6 +526,8 @@ local function Analyse(name)
 	local a = { n = 0, sum = 0, max = 0, combat = 0, perDay = {}, events = {}, zones = {}, groups = {}, recent = {} }
 	local allDays, seenDay = {}, {}
 	local log = db.log
+	-- top is "name=ms name=ms ..."; a plain search, as folder names may hold spaces
+	local first, later = name .. "=", " " .. name .. "="
 	for i = #log, 1, -1 do
 		local r = log[i]
 		local day = type(r.t) == "string" and r.t:sub(1, 10) or "?"
@@ -533,10 +535,10 @@ local function Analyse(name)
 			seenDay[day] = true
 			allDays[#allDays + 1] = day
 		end
-		local ms
-		for nm, v in (r.top or ""):gmatch("(%S+)=([%d%.]+)") do
-			if nm == name then ms = tonumber(v) break end
-		end
+		local top, ms = r.top or "", nil
+		local at = 0
+		if top:sub(1, #first) ~= first then at = top:find(later, 1, true) end
+		if at then ms = tonumber(top:match("^[%d%.]+", at + #later)) end
 		if ms then
 			a.n, a.sum, a.max = a.n + 1, a.sum + ms, max(a.max, ms)
 			if r.combat == 1 then a.combat = a.combat + 1 end
