@@ -2,22 +2,10 @@
 -- The "What's new" window of BencepoUI shows these lines once after an update.
 local _, ns = ...
 ns.WhatsNew = {
-	{ "p", "SpikeSpotter 2.0: an addon report per addon with a chart and tips, the ranking always in view, a new look, and fixes for taint and long addon names." },
-	{ "h", "New" },
-	{ 1, "Addon report: one addon at a time, opened with the Addon report tile or a click on a row of the ranking. Its spikes per day as a chart, the game events just before them, plain tips on what to try, and a button that copies a short summary for the addon's author." },
-	{ 1, "The ranking, Reset and Copy report stay in view; \"Watch for spikes\" sits right above the ranking. The settings below open and close." },
-	{ 1, "Share settings: Export gives your settings as one line of text; Import shows every change before anything is applied." },
-	{ 1, "What's new: after an update a window lists the changes once; the sparkle button in the settings header opens it any time." },
-	{ 1, "Report a bug: the bug button in the settings header gives the link for a new issue and a report to copy (version, client, the errors the addon caught). When the addon causes a Lua error, a small message says so once (never in combat)." },
-	{ 1, "Window look: opacity, background colour (or none) and an accent colour of your own." },
-	{ 1, "Short commands: /ss, /spike menu, /spike settings." },
-	{ "h", "Look" },
-	{ 1, "New window in SpikeSpotter red (styles Logo, Slate, Graphite), with tiles, icons and switches. No text is cut off any more." },
-	{ 1, "The copy window has the same look; its text stays selected, so Ctrl+C always copies the whole report." },
-	{ "h", "Fixes" },
-	{ 1, "No more taint: opening SpikeSpotter from the game's options no longer closes them, and the game's popups and Escape menu stay untouched (no more blocked actions)." },
-	{ 1, "Long addon names no longer run into the numbers of the ranking." },
-	{ 1, "On a client without the addon profiler the window says so instead of waiting for spikes." },
-	{ 1, "The copied summary shows \"dev\" instead of a placeholder for addons installed from source." },
+	{ 1, "Addon report: the Addon dropdown now names the addon shown when the window opens (it said \"Nothing recorded yet\")." },
+	{ 1, "Reset now also clears an addon report that is open." },
+	{ 1, "Import settings: \"Watch for spikes\" from the imported text now starts or stops the watching at once, also if you do not reload." },
+	{ 1, "Addon report: an addon with a space in its folder name is now found in the log (it said \"Not in the log\")." },
+	{ 1, "Settings window: Cancel in the colour picker no longer saves a colour, and imported looks keep working without a reload; the version shows only once." },
 }
-ns.WhatsNewSum = "e40f86a0"
+ns.WhatsNewSum = "3267c620"

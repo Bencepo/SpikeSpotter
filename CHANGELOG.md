@@ -6,6 +6,7 @@
 - Reset now also clears an addon report that is open.
 - Import settings: "Watch for spikes" from the imported text now starts or stops the watching at once, also if you do not reload.
 - Addon report: an addon with a space in its folder name is now found in the log (it said "Not in the log").
+- Settings window: Cancel in the colour picker no longer saves a colour, and imported looks keep working without a reload; the version shows only once.
 
 ## 2.0.0
 
