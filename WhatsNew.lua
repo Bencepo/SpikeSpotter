@@ -3,11 +3,5 @@
 local _, ns = ...
 ns.WhatsNew = {
 	{ 1, "German translation: on a German client the addon speaks German." },
-	{ 1, "Addon report: the Addon dropdown now names the addon shown when the window opens (it said \"Nothing recorded yet\")." },
-	{ 1, "Reset now also clears an addon report that is open." },
-	{ 1, "Import settings: \"Watch for spikes\" from the imported text now starts or stops the watching at once, also if you do not reload." },
-	{ 1, "Addon report: an addon with a space in its folder name is now found in the log (it said \"Not in the log\")." },
-	{ 1, "Addon report: long event names no longer run under the \"Tips\" heading." },
-	{ 1, "Settings window: Cancel in the colour picker no longer saves a colour, and imported looks keep working without a reload; the version shows only once." },
 }
-ns.WhatsNewSum = "6481f69a"
+ns.WhatsNewSum = "25d5173c"
