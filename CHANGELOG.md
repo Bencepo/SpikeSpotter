@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1
 
 - Addon report: the Addon dropdown now names the addon shown when the window opens (it said "Nothing recorded yet").
 - Reset now also clears an addon report that is open.
