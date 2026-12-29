@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1
 
 - German translation: on a German client the addon speaks German.
 - Addon report: the Addon dropdown now names the addon shown when the window opens (it said "Nothing recorded yet").
