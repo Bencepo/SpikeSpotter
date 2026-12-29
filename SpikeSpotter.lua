@@ -212,6 +212,8 @@ end
 
 local function Reset()
 	db.spikes, db.engine, db.byAddon, db.log = 0, 0, {}, {}
+	-- the main window redraws after its tile; an open addon report needs telling
+	if reportWin then reportWin:Refresh() end
 end
 
 ---------------------------------------------------------------------------
@@ -524,6 +526,8 @@ local function Analyse(name)
 	local a = { n = 0, sum = 0, max = 0, combat = 0, perDay = {}, events = {}, zones = {}, groups = {}, recent = {} }
 	local allDays, seenDay = {}, {}
 	local log = db.log
+	-- top is "name=ms name=ms ..."; a plain search, as folder names may hold spaces
+	local first, later = name .. "=", " " .. name .. "="
 	for i = #log, 1, -1 do
 		local r = log[i]
 		local day = type(r.t) == "string" and r.t:sub(1, 10) or "?"
@@ -531,10 +535,10 @@ local function Analyse(name)
 			seenDay[day] = true
 			allDays[#allDays + 1] = day
 		end
-		local ms
-		for nm, v in (r.top or ""):gmatch("(%S+)=([%d%.]+)") do
-			if nm == name then ms = tonumber(v) break end
-		end
+		local top, ms = r.top or "", nil
+		local at = 0 ---@type integer?
+		if top:sub(1, #first) ~= first then at = top:find(later, 1, true) end
+		if at then ms = tonumber(top:match("^[%d%.]+", at + #later)) end
 		if ms then
 			a.n, a.sum, a.max = a.n + 1, a.sum + ms, max(a.max, ms)
 			if r.combat == 1 then a.combat = a.combat + 1 end
@@ -633,6 +637,13 @@ local function BuildReport()
 	local w = reportWin
 	local CHART_H, BAR_H = 128, 50
 	local b = w:Banner(470)
+	-- the first refresher: the dropdown below already shows the addon picked here
+	w:OnRefresh(function()
+		if not (reportPick and db.byAddon[reportPick]) then
+			local first = Ranking()[1]
+			reportPick = first and first.name
+		end
+	end)
 	b:Dropdown(0, 0, "Addon", 260, function()
 		local items = {}
 		for _, e in ipairs(Ranking()) do items[#items + 1] = { e.name, format("%s (%d)", e.name, e.s.n) } end
@@ -695,17 +706,16 @@ local function BuildReport()
 	local function Heading(y, text)
 		local fs = b:Text(0, y, text, 496)
 		fs:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
+		return fs
 	end
 	Heading(-224, "Events just before its spikes")
 	local evText = b:Text(0, -240, "", 496)
-	Heading(-276, "Tips")
+	local tipsHead = Heading(-276, "Tips")
 	local tips = b:Text(0, -292, "", 496)
 	tips:SetTextColor(T.text[1], T.text[2], T.text[3])
 	tips:SetSpacing(3)
 
 	w:OnRefresh(function()
-		local list = Ranking()
-		if not (reportPick and db.byAddon[reportPick]) then reportPick = list[1] and list[1].name end
 		local name = reportPick
 		if not name then
 			stats:SetText("Nothing recorded yet. Play as usual, then come back here.")
@@ -739,6 +749,10 @@ local function BuildReport()
 			end
 		end
 		evText:SetText(a.n > 0 and CountSorted(a.events, 6) or "-")
+		-- long event names take three lines: the tips start below them
+		local y = math.min(-276, -240 - math.ceil(evText:GetStringHeight() or 0) - 8)
+		tipsHead:SetPoint("TOPLEFT", 0, y)
+		tips:SetPoint("TOPLEFT", 0, y - 16)
 		local t = Tips(name, a)
 		for i = 1, #t do t[i] = "- " .. t[i] end
 		tips:SetText(tconcat(t, "\n"))
@@ -832,6 +846,8 @@ boot:SetScript("OnEvent", function(self)
 		UI:Register(ADDON, { sv = db, bugUrl = BUG_URL, site = "https://bencepo.github.io/spikespotter/",
 			whatsNew = ns.WhatsNew, theme = function() return settingsWin and settingsWin.T or UI:ApplyStyle({ accent = ACCENT }, db.style, UI:Look(db)) end,
 			share = { version = 1, db = function() return db end,
+				-- an imported "Watch for spikes" counts at once, also without the reload
+				after = function() if db.enabled ~= (monitor and monitor:GetScript("OnUpdate") ~= nil) then Apply() end end,
 				keys = { { "ms", "Spike threshold" }, { "enabled", "Watch for spikes" }, { "chat", "Chat line per spike" }, "style", "look" } } })
 	end)
 	if not (P and M and P.GetAddOnMetric and M.LastTime) then

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1
+
+- Addon report: the Addon dropdown now names the addon shown when the window opens (it said "Nothing recorded yet").
+- Reset now also clears an addon report that is open.
+- Import settings: "Watch for spikes" from the imported text now starts or stops the watching at once, also if you do not reload.
+- Addon report: an addon with a space in its folder name is now found in the log (it said "Not in the log").
+- Addon report: long event names no longer run under the "Tips" heading.
+- Settings window: Cancel in the colour picker no longer saves a colour, and imported looks keep working without a reload; the version shows only once.
+
 ## 2.0.0
 
 SpikeSpotter 2.0: an addon report per addon with a chart and tips, the ranking always in view, a new look, and fixes for taint and long addon names.
