@@ -7,6 +7,7 @@
 -- and a copyable log are shown in a window of its own; the log is also kept in SpikeSpotterDB.
 
 local ADDON, ns = ...
+local L = ns.L
 local pairs, ipairs, tostring, pcall, wipe, type = pairs, ipairs, tostring, pcall, wipe, type
 local max, min, floor = math.max, math.min, math.floor
 local tconcat, tsort = table.concat, table.sort
@@ -158,7 +159,7 @@ local function Record(frameMs)
 		lastChat = now
 		local parts = {}
 		for i = 1, min(3, #list) do parts[#parts + 1] = ("%s %.0f ms"):format(list[i].name, list[i].t) end
-		print(PREFIX .. ("%.0f ms frame: %s"):format(frameMs, #parts > 0 and tconcat(parts, ", ") or "no addon (game)"))
+		print(PREFIX .. L["%.0f ms frame: %s"]:format(frameMs, #parts > 0 and tconcat(parts, ", ") or L["no addon (game)"]))
 	end
 
 	ScheduleRefresh()
@@ -269,7 +270,7 @@ local WHITE = "Interface\\Buttons\\WHITE8x8"
 -- The report in a window of its own, in the look of the main window (opened only from there).
 -- Read-only: typing puts the report back, so Ctrl+C always copies all of it. text and title: another
 -- text to copy (an addon's summary); none: the full report.
-local COPY_TITLE = "SpikeSpotter report: Ctrl+C to copy"
+local COPY_TITLE = L["SpikeSpotter report: Ctrl+C to copy"]
 local function ShowCopy(text, title)
 	if not copyFrame then
 		local T = settingsWin.T
@@ -323,7 +324,7 @@ end
 -- Window
 ---------------------------------------------------------------------------
 
-local COLUMNS = { { 0, "Addon", 276 }, { 284, "total ms", 70 }, { 362, "spikes", 56 }, { 422, "worst ms", 66 } }
+local COLUMNS = { { 0, L["Addon"], 276 }, { 284, L["total ms"], 70 }, { 362, L["spikes"], 56 }, { 422, L["worst ms"], 66 } }
 
 local function ApplyMinimap()
 	if not LDBIcon then return end
@@ -346,12 +347,12 @@ local function BuildSettings()
 	local DY = 26
 	local top = w:Banner(112 + DY + ROWS * 17)
 	top:Tiles(0, 0, 496, 3, {
-		{ "trash", "Reset", Reset, "Clears the ranking and the log. Do this before a test." },
-		{ "chart", "Addon report", function() ShowAddonReport() end,
-			"One addon at a time: its spikes per day, the events just before them and plain tips, with a summary for its author." },
-		{ "copy", "Copy report", ShowCopy, "Ranking and the last 100 spikes as text, to paste into a bug report or a forum post." },
+		{ "trash", L["Reset"], Reset, L["Clears the ranking and the log. Do this before a test."] },
+		{ "chart", L["Addon report"], function() ShowAddonReport() end,
+			L["One addon at a time: its spikes per day, the events just before them and plain tips, with a summary for its author."] },
+		{ "copy", L["Copy report"], ShowCopy, L["Ranking and the last 100 spikes as text, to paste into a bug report or a forum post."] },
 	}, 50)
-	top:Check(0, -58, "Watch for spikes", "Off: SpikeSpotter does nothing at all. Turn it off when you are done.",
+	top:Check(0, -58, L["Watch for spikes"], L["Off: SpikeSpotter does nothing at all. Turn it off when you are done."],
 		function() return db.enabled end, function(v) db.enabled = v Apply() end)
 	local status = top:Text(2, -60 - DY, "", 490)
 	-- the ranking on a card of its own
@@ -365,7 +366,7 @@ local function BuildSettings()
 	card:SetBackdropBorderColor(T.line[1], T.line[2], T.line[3], 1)
 	for _, h in ipairs(COLUMNS) do
 		-- the first column says what a click on a row does (menu audit)
-		local head = top:Text(PAD + h[1], -90 - DY, h[1] == 0 and (h[2] .. "  (click a row for its report)") or h[2], h[1] == 0 and h[3] or 120)
+		local head = top:Text(PAD + h[1], -90 - DY, h[1] == 0 and L["%s  (click a row for its report)"]:format(h[2]) or h[2], h[1] == 0 and h[3] or 120)
 		head:SetParent(card)
 		head:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
 	end
@@ -388,7 +389,7 @@ local function BuildSettings()
 			if not r.name then return end
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(r.name, 1, 1, 1)
-			GameTooltip:AddLine("Click: its spikes per day, the events before them and tips.", nil, nil, nil, true)
+			GameTooltip:AddLine(L["Click: its spikes per day, the events before them and tips."], nil, nil, nil, true)
 			GameTooltip:Show()
 		end)
 		hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -399,10 +400,10 @@ local function BuildSettings()
 		local list = Ranking()
 		if not monitor then
 			-- the client has no addon profiler (see the start): nothing can be measured
-			status:SetText("|cffff8a3dThis client has no addon profiler (C_AddOnProfiler), SpikeSpotter cannot measure.|r")
+			status:SetText(L["|cffff8a3dThis client has no addon profiler (C_AddOnProfiler), SpikeSpotter cannot measure.|r"])
 		else
-			status:SetText(format("%d spikes recorded, %d of them without a notable addon share (the game itself).%s",
-				db.spikes, db.engine, db.enabled and "" or " |cffff8a3dMonitoring is off.|r"))
+			status:SetText(format(L["%d spikes recorded, %d of them without a notable addon share (the game itself).%s"],
+				db.spikes, db.engine, db.enabled and "" or L[" |cffff8a3dMonitoring is off.|r"]))
 		end
 		for i, r in ipairs(rows) do
 			local e = list[i]
@@ -413,33 +414,33 @@ local function BuildSettings()
 			r[3]:SetText(e and tostring(e.s.n) or "")
 			r[4]:SetText(e and format("%.0f", e.s.max) or "")
 		end
-		if not list[1] then rows[1][1]:SetText("Nothing yet. Play as usual: kill, loot, fight.") end
+		if not list[1] then rows[1][1]:SetText(L["Nothing yet. Play as usual: kill, loot, fight."]) end
 	end)
 
 	-- collapsible sections, all closed at first
-	local sec = w:Section("monitoring", "Monitoring", 56, "pulse")
-	sec:Check(X, -8, "Chat message per spike", "Prints the addons behind each spike to the chat as it happens.",
+	local sec = w:Section("monitoring", L["Monitoring"], 56, "pulse")
+	sec:Check(X, -8, L["Chat message per spike"], L["Prints the addons behind each spike to the chat as it happens."],
 		function() return db.chat end, function(v) db.chat = v end)
-	sec:Slider(260, -8, "Spike threshold", 20, 150, 5, function() return db.ms end,
-		function(v) db.ms = v end, "A frame counts as a spike when it takes at least this long and much longer than usual.", 220,
+	sec:Slider(260, -8, L["Spike threshold"], 20, 150, 5, function() return db.ms end,
+		function(v) db.ms = v end, L["A frame counts as a spike when it takes at least this long and much longer than usual."], 220,
 		function(v) return v .. " ms" end)
 
 	local function CurrentStyle() return db.style or "logo" end
-	sec = w:Section("style", "Appearance", 56, "palette")
-	sec:Dropdown(X, -6, "Style", 200, UI:StyleChoices(), CurrentStyle, function(v)
+	sec = w:Section("style", L["Appearance"], 56, "palette")
+	sec:Dropdown(X, -6, L["Style"], 200, UI:StyleChoices(), CurrentStyle, function(v)
 		if v == CurrentStyle() then return end
 		db.style = v
 		UI:AskReload()
-	end, "Colours of SpikeSpotter's window. Applies after reloading the interface.")
-	sec:Text(260, -10, "A new style applies after reloading the interface (/reload).", 230)
+	end, L["Colours of SpikeSpotter's window. Applies after reloading the interface."])
+	sec:Text(260, -10, L["A new style applies after reloading the interface (/reload)."], 230)
 	-- the minimap switch sits with the look in every Bencepo addon (menu audit, Dec 25)
-	sec:Check(X, -58, "Minimap button", "Show the SpikeSpotter button at the minimap.",
+	sec:Check(X, -58, L["Minimap button"], L["Show the SpikeSpotter button at the minimap."],
 		function() return not db.minimap.hide end, function(v) db.minimap.hide = not v ApplyMinimap() end)
 	sec.h = 82
 	sec:WindowLook(UI:Look(db))
 
 	-- settings strings (BencepoUI 33)
-	sec = w:Section("share", "Share settings", 40, "users")
+	sec = w:Section("share", L["Share settings"], 40, "users")
 	sec:ShareSettings(X, -8)
 end
 
@@ -455,24 +456,24 @@ end
 -- ranking (since the last Reset). Built on first use, in the main window's theme.
 
 local DAYS_SHOWN = 10
-local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+local MONTHS = { L["Jan"], L["Feb"], L["Mar"], L["Apr"], L["May"], L["Jun"], L["Jul"], L["Aug"], L["Sep"], L["Oct"], L["Nov"], L["Dec"] }
 
 -- Event groups for the tips, matched by name prefix, first match wins (BAG_UPDATE_COOLDOWN is a
 -- cooldown, CHAT_MSG_LOOT is loot): { when, what to try turning off, prefixes }.
 local EVENT_GROUPS = {
-	{ "on casts and cooldown updates", "its cooldown or action bar features",
+	{ L["on casts and cooldown updates"], L["its cooldown or action bar features"],
 		{ "UNIT_SPELLCAST_", "SPELL_UPDATE_", "ACTIONBAR_", "BAG_UPDATE_COOLDOWN" } },
-	{ "when looting or when items reach your bags", "its loot or bag features",
+	{ L["when looting or when items reach your bags"], L["its loot or bag features"],
 		{ "LOOT_", "CHAT_MSG_LOOT", "ITEM_DATA_LOAD_RESULT", "GET_ITEM_INFO_RECEIVED", "BAG_", "ITEM_PUSH" } },
-	{ "when combat starts or ends", "what it does at the start or end of combat", { "PLAYER_REGEN_" } },
-	{ "on quest progress (kills, quest items)", "its quest tracking or map pins", { "QUEST_", "UNIT_QUEST_LOG_CHANGED" } },
-	{ "after a loading screen or a zone change", "what it does on zone changes",
+	{ L["when combat starts or ends"], L["what it does at the start or end of combat"], { "PLAYER_REGEN_" } },
+	{ L["on quest progress (kills, quest items)"], L["its quest tracking or map pins"], { "QUEST_", "UNIT_QUEST_LOG_CHANGED" } },
+	{ L["after a loading screen or a zone change"], L["what it does on zone changes"],
 		{ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "LOADING_SCREEN_", "NEW_WMO_CHUNK" } },
-	{ "on target, mouseover or nameplate changes", "its unit frames or nameplates",
+	{ L["on target, mouseover or nameplate changes"], L["its unit frames or nameplates"],
 		{ "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_" } },
-	{ "on group changes", "its group or raid features", { "GROUP_ROSTER_UPDATE", "RAID_ROSTER_UPDATE", "PARTY_" } },
-	{ "on chat messages", "its chat features", { "CHAT_MSG_" } },
-	{ "when a vendor, bank, mailbox or the auction house opens", "its vendor, bank, mail or auction features",
+	{ L["on group changes"], L["its group or raid features"], { "GROUP_ROSTER_UPDATE", "RAID_ROSTER_UPDATE", "PARTY_" } },
+	{ L["on chat messages"], L["its chat features"], { "CHAT_MSG_" } },
+	{ L["when a vendor, bank, mailbox or the auction house opens"], L["its vendor, bank, mail or auction features"],
 		{ "MERCHANT_", "BANKFRAME_", "MAIL_", "AUCTION_HOUSE_", "TRADE_" } },
 }
 local eventGroup = {} -- [event] = group index or false, decided once per name
@@ -493,12 +494,12 @@ local function GroupOf(e)
 end
 
 -- What earlier tests found (CLAUDE.md), only what was seen.
-local LOOT_SEEN = "Seen in earlier tests: busy when looting (ITEM_DATA_LOAD_RESULT, BAG_UPDATE_DELAYED)."
-local QUEST_SEEN = "Seen in earlier tests: busy on kills with quest progress."
+local LOOT_SEEN = L["Seen in earlier tests: busy when looting (ITEM_DATA_LOAD_RESULT, BAG_UPDATE_DELAYED)."]
+local QUEST_SEEN = L["Seen in earlier tests: busy on kills with quest progress."]
 local KNOWN = {
 	ForeverFishing = LOOT_SEEN,
 	WaylaidHelper = LOOT_SEEN,
-	ItemRack = "Seen in earlier tests: busy when combat starts or ends (its quick-access snapshots).",
+	ItemRack = L["Seen in earlier tests: busy when combat starts or ends (its quick-access snapshots)."],
 	QuestieTrace = QUEST_SEEN,
 	Guidelime = QUEST_SEEN,
 }
@@ -508,7 +509,7 @@ local function IsLibrary(name)
 end
 
 local function DayLabel(day)
-	return format("%d %s", tonumber(day:sub(9, 10)) or 0, MONTHS[tonumber(day:sub(6, 7))] or "")
+	return format(L["%d %s"], tonumber(day:sub(9, 10)) or 0, MONTHS[tonumber(day:sub(6, 7))] or "")
 end
 
 local function CountSorted(counts, limit)
@@ -572,7 +573,7 @@ local function Tips(name, a)
 	local tips = {}
 	if KNOWN[name] then tips[#tips + 1] = KNOWN[name] end
 	if IsLibrary(name) then
-		tips[#tips + 1] = format("%s is a library: it runs code for the addons built on it, so the cause is one of those. Turn them off one at a time and watch %s in the ranking.", name, name)
+		tips[#tips + 1] = format(L["%s is a library: it runs code for the addons built on it, so the cause is one of those. Turn them off one at a time and watch %s in the ranking."], name, name)
 	end
 	if a.n > 0 then
 		local groups = {}
@@ -582,22 +583,22 @@ local function Tips(name, a)
 		tsort(groups, function(x, y) return x[2] > y[2] or (x[2] == y[2] and x[1] < y[1]) end)
 		for i = 1, min(2, #groups) do
 			local g, c = EVENT_GROUPS[groups[i][1]], groups[i][2]
-			tips[#tips + 1] = format("%s was busy %s (%d of its %d logged spikes): try turning off %s.", name, g[1], c, a.n, g[2])
+			tips[#tips + 1] = format(L["%s was busy %s (%d of its %d logged spikes): try turning off %s."], name, g[1], c, a.n, g[2])
 		end
 		if a.n >= 3 and a.combat >= a.n * 0.6 then
-			tips[#tips + 1] = "Most of its spikes were in combat: look in its options for something it can do less of while you fight."
+			tips[#tips + 1] = L["Most of its spikes were in combat: look in its options for something it can do less of while you fight."]
 		end
 		if a.n >= 5 and a.sum / a.n < db.ms * 0.25 then
-			tips[#tips + 1] = format("Small but frequent: %.0f ms on average. It adds to spikes more than it causes them alone.", a.sum / a.n)
+			tips[#tips + 1] = format(L["Small but frequent: %.0f ms on average. It adds to spikes more than it causes them alone."], a.sum / a.n)
 		end
 		if a.n < 3 then
-			tips[#tips + 1] = format("Only %d logged spike%s so far: play longer before you judge it.", a.n, a.n == 1 and "" or "s")
+			tips[#tips + 1] = format(a.n == 1 and L["Only %d logged spike so far: play longer before you judge it."] or L["Only %d logged spikes so far: play longer before you judge it."], a.n)
 		end
 	end
 	if db.spikes >= 10 and db.engine >= db.spikes * 0.5 then
-		tips[#tips + 1] = "Half or more of all spikes are the game's own: turning addons off will not remove those."
+		tips[#tips + 1] = L["Half or more of all spikes are the game's own: turning addons off will not remove those."]
 	end
-	tips[#tips + 1] = "To be sure: click Reset, turn it off, play the same way for a while and compare the ranking."
+	tips[#tips + 1] = L["To be sure: click Reset, turn it off, play the same way for a while and compare the ranking."]
 	return tips
 end
 
@@ -631,7 +632,7 @@ local reportPick -- the addon shown in the report
 local function BuildReport()
 	local T = settingsWin.T
 	reportWin = UI:CreateWindow({
-		name = "SpikeSpotterReportFrame", title = "Addon report", addon = "SpikeSpotter", compact = true,
+		name = "SpikeSpotterReportFrame", title = L["Addon report"], addon = "SpikeSpotter", compact = true,
 		width = 520, theme = T, db = db, posKey = "reportPoint",
 	})
 	local w = reportWin
@@ -644,16 +645,16 @@ local function BuildReport()
 			reportPick = first and first.name
 		end
 	end)
-	b:Dropdown(0, 0, "Addon", 260, function()
+	b:Dropdown(0, 0, L["Addon"], 260, function()
 		local items = {}
 		for _, e in ipairs(Ranking()) do items[#items + 1] = { e.name, format("%s (%d)", e.name, e.s.n) } end
 		return items
 	end, function() return reportPick end, function(v) reportPick = v end,
-		"The addons of the ranking, most total time first.", "Nothing recorded yet")
-	local copy = b:Button("Copy for its author", 180, function()
+		L["The addons of the ranking, most total time first."], L["Nothing recorded yet"])
+	local copy = b:Button(L["Copy for its author"], 180, function()
 		if not (reportPick and db.byAddon[reportPick]) then return end
-		ShowCopy(Summary(reportPick, Analyse(reportPick)), reportPick .. " summary: Ctrl+C to copy")
-	end, "A short summary to paste into a bug report or a comment for the addon's author.", "copy")
+		ShowCopy(Summary(reportPick, Analyse(reportPick)), L["%s summary: Ctrl+C to copy"]:format(reportPick))
+	end, L["A short summary to paste into a bug report or a comment for the addon's author."], "copy")
 	copy:SetPoint("TOPLEFT", b, "TOPLEFT", 496 - copy:GetWidth(), -18)
 	local stats = b:Text(0, -50, "", 496)
 
@@ -668,7 +669,7 @@ local function BuildReport()
 	local caption = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	caption:SetPoint("TOPLEFT", 10, -8)
 	caption:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
-	caption:SetText("Spikes per day (average ms under the date)")
+	caption:SetText(L["Spikes per day (average ms under the date)"])
 	local empty = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	empty:SetPoint("CENTER", 0, -6)
 	empty:SetTextColor(T.muted[1], T.muted[2], T.muted[3])
@@ -708,9 +709,9 @@ local function BuildReport()
 		fs:SetTextColor(T.accent[1], T.accent[2], T.accent[3])
 		return fs
 	end
-	Heading(-224, "Events just before its spikes")
+	Heading(-224, L["Events just before its spikes"])
 	local evText = b:Text(0, -240, "", 496)
-	local tipsHead = Heading(-276, "Tips")
+	local tipsHead = Heading(-276, L["Tips"])
 	local tips = b:Text(0, -292, "", 496)
 	tips:SetTextColor(T.text[1], T.text[2], T.text[3])
 	tips:SetSpacing(3)
@@ -718,22 +719,22 @@ local function BuildReport()
 	w:OnRefresh(function()
 		local name = reportPick
 		if not name then
-			stats:SetText("Nothing recorded yet. Play as usual, then come back here.")
+			stats:SetText(L["Nothing recorded yet. Play as usual, then come back here."])
 			evText:SetText("")
 			tips:SetText("")
-			empty:SetText("No spikes yet")
+			empty:SetText(L["No spikes yet"])
 			for _, c in ipairs(cols) do c:Hide() end
 			return
 		end
 		local a, s = Analyse(name), db.byAddon[name]
-		stats:SetText(format("Since the last Reset: %d spikes, %.0f ms on average, worst %.0f ms. In the log: %d of the last %d spikes, %d of them in combat.",
+		stats:SetText(format(L["Since the last Reset: %d spikes, %.0f ms on average, worst %.0f ms. In the log: %d of the last %d spikes, %d of them in combat."],
 			s.n, s.n > 0 and s.ms / s.n or 0, s.max, a.n, #db.log, a.combat))
 		local top = 0
 		for _, day in ipairs(a.days) do
 			local d = a.perDay[day]
 			if d and d.n > top then top = d.n end
 		end
-		empty:SetText(top == 0 and "Not in the log (older spikes are dropped after " .. LOG_MAX .. ")" or "")
+		empty:SetText(top == 0 and L["Not in the log (older spikes are dropped after %d)"]:format(LOG_MAX) or "")
 		for i, c in ipairs(cols) do
 			local day = a.days[i]
 			c:SetShown(day ~= nil and top > 0)
@@ -745,7 +746,7 @@ local function BuildReport()
 				c.count:SetText(n > 0 and tostring(n) or "")
 				c.day:SetText(DayLabel(day))
 				c.avg:SetText(n > 0 and format("%.0f ms", d.sum / n) or "")
-				c.tip = { DayLabel(day), n > 0 and format("%d spikes, %.0f ms on average, worst %.0f ms.", n, d.sum / n, d.max) or "No spikes that day." }
+				c.tip = { DayLabel(day), n > 0 and format(L["%d spikes, %.0f ms on average, worst %.0f ms."], n, d.sum / n, d.max) or L["No spikes that day."] }
 			end
 		end
 		evText:SetText(a.n > 0 and CountSorted(a.events, 6) or "-")
@@ -789,7 +790,7 @@ local function RegisterMinimap()
 		end,
 		OnTooltipShow = function(tt)
 			tt:AddLine(ADDON)
-			tt:AddLine("|cffffffffLeft-click:|r settings", 0.8, 0.8, 0.8)
+			tt:AddLine(L["|cffffffffLeft-click:|r settings"], 0.8, 0.8, 0.8)
 		end,
 	})
 	LDBIcon:Register(ADDON, obj, db.minimap)
@@ -799,12 +800,12 @@ local function RegisterSettings()
 	if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnCategory) then return end
 	local category, layout = Settings.RegisterVerticalLayoutCategory("SpikeSpotter")
 	if layout and CreateSettingsButtonInitializer then
-		layout:AddInitializer(CreateSettingsButtonInitializer("SpikeSpotter has its own window", "Open", function()
+		layout:AddInitializer(CreateSettingsButtonInitializer(L["SpikeSpotter has its own window"], L["Open"], function()
 			-- the game's options stay open under it: HideUIPanel from addon code taints the game's
 			-- panels (as closing the auction house did, BencepoUI minor 14)
 			if not db then return end
 			EnsureSettings():Show()
-		end, "Opens the SpikeSpotter window. It can be dragged anywhere and stays open while you play.", true))
+		end, L["Opens the SpikeSpotter window. It can be dragged anywhere and stays open while you play."], true))
 	end
 	Settings.RegisterAddOnCategory(category)
 end
@@ -848,10 +849,10 @@ boot:SetScript("OnEvent", function(self)
 			share = { version = 1, db = function() return db end,
 				-- an imported "Watch for spikes" counts at once, also without the reload
 				after = function() if db.enabled ~= (monitor and monitor:GetScript("OnUpdate") ~= nil) then Apply() end end,
-				keys = { { "ms", "Spike threshold" }, { "enabled", "Watch for spikes" }, { "chat", "Chat line per spike" }, "style", "look" } } })
+				keys = { { "ms", L["Spike threshold"] }, { "enabled", L["Watch for spikes"] }, { "chat", L["Chat line per spike"] }, "style", "look" } } })
 	end)
 	if not (P and M and P.GetAddOnMetric and M.LastTime) then
-		print(PREFIX .. "this client has no addon profiler (C_AddOnProfiler), SpikeSpotter cannot measure.")
+		print(PREFIX .. L["this client has no addon profiler (C_AddOnProfiler), SpikeSpotter cannot measure."])
 		return
 	end
 	GetAddOnMetric = P.GetAddOnMetric

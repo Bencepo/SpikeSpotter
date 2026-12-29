@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Title: SpikeSpotter
 ## Notes: Finds the addons behind short FPS drops: ranks them by the time they took in each spike, with a copyable report.
+## Notes-deDE: Findet die Addons hinter kurzen FPS-Einbrüchen: Rangliste nach Zeit je Ruckler, mit kopierbarem Bericht.
 ## Author: Bencepo
 ## Version: @project-version@
 ## X-Website: https://bencepo.github.io/spikespotter/
@@ -16,5 +17,7 @@ Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
 Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Libs\BencepoUI\BencepoUI.lua
+Locales.lua
+Locales.deDE.lua
 WhatsNew.lua
 SpikeSpotter.lua
