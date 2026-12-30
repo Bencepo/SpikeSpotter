@@ -19,6 +19,10 @@
 - `/spike` or the minimap button opens the window.
 - Click Reset, play a few minutes the way the stutter happens, read the ranking. Disable the top addon and test again.
 
+## Game versions
+
+WoW Forever, Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Classic Anniversary and Classic Era.
+
 ## Good to know
 
 - SpikeSpotter only names addons that used the spike frames. Whether that addon is broken or just busy, its author has to judge.

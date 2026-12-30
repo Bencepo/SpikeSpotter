@@ -3,6 +3,7 @@
 ## Unreleased
 
 - German translation: on a German client the addon speaks German.
+- New: SpikeSpotter also runs on Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Classic Anniversary and Classic Era. Nothing changes on Forever.
 
 ## 2.0.1
 

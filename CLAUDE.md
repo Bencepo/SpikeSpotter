@@ -28,6 +28,10 @@ SpikeSpotter: finds the addons behind short FPS drops in WoW Forever (Lua 5.1). 
 - Kills with quest progress: QuestieTrace ~20 ms, Guidelime ~10 ms.
 - Ace3 often shows up for code of addons using its libraries (AceEvent/AceTimer callbacks).
 
+## Game versions (#7)
+
+One `.toc` for Forever 16001, Retail 120107, Mists 50504, TBC Anniversary 20506 and Classic Era 11509. Every function and event used exists in all five (API lists of Ketho/BlizzardInterfaceResources, Dec 30), `C_AddOnProfiler` too. Not tested in game outside Forever yet.
+
 ## Rules
 
 - English is the source language: every visible text goes through `L["..."]` (Locales.lua), German in `Locales.deDE.lua`; after changing texts run `python3 tools/locales.py`. Changelog, What's new and the copied reports stay English. Buttons instead of chat commands.

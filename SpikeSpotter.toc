@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 120107, 50504, 20506, 11509
 ## Title: SpikeSpotter
 ## Notes: Finds the addons behind short FPS drops: ranks them by the time they took in each spike, with a copyable report.
 ## Notes-deDE: Findet die Addons hinter kurzen FPS-Einbrüchen: Rangliste nach Zeit je Ruckler, mit kopierbarem Bericht.
