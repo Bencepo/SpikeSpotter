@@ -2,8 +2,6 @@
 -- The "What's new" window of BencepoUI shows these lines once after an update.
 local _, ns = ...
 ns.WhatsNew = {
-	{ 1, "German translation: on a German client the addon speaks German." },
-	{ 1, "New: SpikeSpotter also runs on Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Classic Anniversary and Classic Era. Nothing changes on Forever." },
-	{ 1, "The ranking and the figures in the addon report are easier to read: bright text instead of grey." },
+	{ 1, "Settings: the tooltips of window opacity and background colour say what they change here." },
 }
-ns.WhatsNewSum = "46ee7292"
+ns.WhatsNewSum = "46932196"

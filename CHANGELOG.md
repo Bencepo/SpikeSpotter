@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Settings: the tooltips of window opacity and background colour say what they change here.
+
+## 2.1.0
+
 - German translation: on a German client the addon speaks German.
 - New: SpikeSpotter also runs on Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Classic Anniversary and Classic Era. Nothing changes on Forever.
 - The ranking and the figures in the addon report are easier to read: bright text instead of grey.
