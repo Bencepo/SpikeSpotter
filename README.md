@@ -25,6 +25,7 @@ WoW Forever, Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Class
 
 ## Good to know
 
+- English and German (Deutsch), following your game client's language.
 - SpikeSpotter only names addons that used the spike frames. Whether that addon is broken or just busy, its author has to judge.
 
 ## Feedback and bug reports
