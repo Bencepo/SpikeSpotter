@@ -399,6 +399,7 @@ local function BuildSettings()
 	local status = top:Text(2, -60 - DY, "", 490)
 	-- the ranking on a card of its own
 	local T = w.T
+	status:SetTextColor(T.text[1], T.text[2], T.text[3]) -- figures to read, not a side note
 	local card = Card(top, -82 - DY, 30 + ROWS * 17, T)
 	for _, h in ipairs(COLUMNS) do
 		-- the first column says what a click on a row does (menu audit)
@@ -410,6 +411,7 @@ local function BuildSettings()
 		for c, h in ipairs(COLUMNS) do
 			r[c] = top:Text(PAD + h[1], y, "", h[3])
 			r[c]:SetParent(card)
+			r[c]:SetTextColor(T.text[1], T.text[2], T.text[3])
 		end
 		-- a click on a row opens the addon report for that addon
 		local hit = CreateFrame("Button", nil, card)
@@ -694,6 +696,7 @@ local function BuildReport()
 	end, L["A short summary to paste into a bug report or a comment for the addon's author."], "copy")
 	copy:SetPoint("TOPLEFT", b, "TOPLEFT", 496 - copy:GetWidth(), -18)
 	local stats = b:Text(0, -50, "", 496)
+	stats:SetTextColor(T.text[1], T.text[2], T.text[3])
 
 	-- the chart on a card: spikes per day, the count over the bar, the average under the date
 	local card = Card(b, -86, CHART_H, T)
@@ -721,7 +724,7 @@ local function BuildReport()
 		c.day:SetTextColor(T.text[1], T.text[2], T.text[3])
 		c.avg = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		c.avg:SetPoint("BOTTOM", c, "BOTTOM", 0, 0)
-		c.avg:SetTextColor(T.muted[1], T.muted[2], T.muted[3])
+		c.avg:SetTextColor(T.text[1], T.text[2], T.text[3])
 		c:EnableMouse(true)
 		Tip(c, "ANCHOR_TOP", function(self) if self.tip then return self.tip[1], self.tip[2] end end)
 		cols[i] = c
@@ -729,6 +732,7 @@ local function BuildReport()
 
 	Accent(b:Text(0, -224, L["Events just before its spikes"], 496), T)
 	local evText = b:Text(0, -240, "", 496)
+	evText:SetTextColor(T.text[1], T.text[2], T.text[3])
 	local tipsHead = Accent(b:Text(0, -276, L["Tips"], 496), T)
 	local tips = b:Text(0, -292, "", 496)
 	tips:SetTextColor(T.text[1], T.text[2], T.text[3])

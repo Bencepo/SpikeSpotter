@@ -4,5 +4,6 @@ local _, ns = ...
 ns.WhatsNew = {
 	{ 1, "German translation: on a German client the addon speaks German." },
 	{ 1, "New: SpikeSpotter also runs on Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Classic Anniversary and Classic Era. Nothing changes on Forever." },
+	{ 1, "The ranking and the figures in the addon report are easier to read: bright text instead of grey." },
 }
-ns.WhatsNewSum = "8d464f9c"
+ns.WhatsNewSum = "46ee7292"
