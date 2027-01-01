@@ -2,11 +2,8 @@
 -- The "What's new" window of BencepoUI shows these lines once after an update.
 local _, ns = ...
 ns.WhatsNew = {
-	{ 1, "Addon report: the Addon dropdown now names the addon shown when the window opens (it said \"Nothing recorded yet\")." },
-	{ 1, "Reset now also clears an addon report that is open." },
-	{ 1, "Import settings: \"Watch for spikes\" from the imported text now starts or stops the watching at once, also if you do not reload." },
-	{ 1, "Addon report: an addon with a space in its folder name is now found in the log (it said \"Not in the log\")." },
-	{ 1, "Addon report: long event names no longer run under the \"Tips\" heading." },
-	{ 1, "Settings window: Cancel in the colour picker no longer saves a colour, and imported looks keep working without a reload; the version shows only once." },
+	{ 1, "German translation: on a German client the addon speaks German." },
+	{ 1, "New: SpikeSpotter also runs on Retail (Midnight), Mists of Pandaria Classic, Burning Crusade Classic Anniversary and Classic Era. Nothing changes on Forever." },
+	{ 1, "The ranking and the figures in the addon report are easier to read: bright text instead of grey." },
 }
-ns.WhatsNewSum = "cda9df73"
+ns.WhatsNewSum = "46ee7292"
